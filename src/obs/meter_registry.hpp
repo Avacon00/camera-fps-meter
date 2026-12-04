@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -31,6 +32,8 @@ struct SharedMeter {
 	std::string name; // Name der Quelle, auf der der Filter liegt
 	std::string format; // zuletzt gesehenes Pixelformat, z. B. "I422"
 	std::string device; // V4L2-Gerät der Quelle (z. B. /dev/video0), leer wenn unbekannt
+	std::atomic<bool> measuring{true}; // false: Filter macht nichts (Notausschalter im Dock)
+	std::function<void(bool)> persist_measuring;
 	int target_fps = 0; // Soll; 0 = automatisch (Ausgaberate von OBS)
 	std::function<void(int)> persist_target; // vom Filter gesetzt: schreibt das Soll in die Filtereinstellungen
 	Recording rec;

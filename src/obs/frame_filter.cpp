@@ -19,6 +19,7 @@ namespace {
 constexpr const char *kFilterId = "camera_fps_meter_filter";
 constexpr const char *kLogSetting = "log_enabled";
 constexpr const char *kTargetSetting = "target_fps";
+constexpr const char *kMeasureSetting = "measure_enabled";
 constexpr uint64_t kLogIntervalNs = 1000000000ull;
 
 struct FilterData {
@@ -32,6 +33,7 @@ struct FilterData {
 	uint64_t last_stamp = 0;
 	bool stamp_ok = true;
 	bool log_enabled = true;
+	bool was_measuring = true;
 	uint64_t next_log_ns = 0;
 	uint64_t measure_ns_total = 0, measure_frames = 0;
 };
@@ -114,6 +116,10 @@ void filter_update(void *data, obs_data_t *settings)
 	std::lock_guard<std::mutex> g(d->shared->lock);
 	d->log_enabled = obs_data_get_bool(settings, kLogSetting);
 	d->shared->target_fps = static_cast<int>(obs_data_get_int(settings, kTargetSetting));
+	const bool on = obs_data_get_bool(settings, kMeasureSetting);
+	d->shared->measuring = on;
+	if (!on)
+		d->shared->stop_recording();
 }
 
 void *filter_create(obs_data_t *settings, obs_source_t *source)
@@ -133,6 +139,16 @@ void *filter_create(obs_data_t *settings, obs_source_t *source)
 		obs_data_release(st);
 		obs_source_release(src);
 	};
+	d->shared->persist_measuring = [weak](bool on) {
+		obs_source_t *src = obs_weak_source_get_source(weak.get());
+		if (!src)
+			return;
+		obs_data_t *st = obs_source_get_settings(src);
+		obs_data_set_bool(st, kMeasureSetting, on);
+		obs_source_update(src, st);
+		obs_data_release(st);
+		obs_source_release(src);
+	};
 	registry_add(d->shared);
 	obs_log(LOG_INFO, "Filter angelegt");
 	return d;
@@ -146,6 +162,7 @@ void filter_destroy(void *data)
 		std::lock_guard<std::mutex> g(d->shared->lock);
 		d->shared->stop_recording();
 		d->shared->persist_target = nullptr;
+		d->shared->persist_measuring = nullptr;
 	}
 	delete d;
 	obs_log(LOG_INFO, "Filter entfernt");
@@ -155,6 +172,7 @@ void filter_defaults(obs_data_t *settings)
 {
 	obs_data_set_default_bool(settings, kLogSetting, true);
 	obs_data_set_default_int(settings, kTargetSetting, 0);
+	obs_data_set_default_bool(settings, kMeasureSetting, true);
 }
 
 obs_properties_t *filter_properties(void *)
@@ -165,6 +183,7 @@ obs_properties_t *filter_properties(void *)
 	obs_property_list_add_int(p, obs_module_text("TargetAuto"), 0);
 	for (int fps : {24, 25, 30, 48, 50, 60, 120})
 		obs_property_list_add_int(p, std::to_string(fps).c_str(), fps);
+	obs_properties_add_bool(props, kMeasureSetting, obs_module_text("MeasureOption"));
 	obs_properties_add_bool(props, kLogSetting, obs_module_text("LogOption"));
 	return props;
 }
@@ -174,6 +193,20 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 	auto *d = static_cast<FilterData *>(data);
 	if (!frame)
 		return frame;
+
+	// Ausgeschaltet (Knopf im Dock oder Filtereinstellung): nichts messen, nichts anfassen.
+	if (!d->shared->measuring) {
+		d->was_measuring = false;
+		d->have_prev = false;
+		return frame;
+	}
+	if (!d->was_measuring) {
+		// Wieder eingeschaltet: alte Werte verwerfen, sonst zählt die Pause als Lücke.
+		std::lock_guard<std::mutex> g(d->shared->lock);
+		d->shared->meter = cfm::FrameMeter();
+		d->stamp = cfm::FrameMeter();
+		d->was_measuring = true;
+	}
 
 	const uint64_t t0 = os_gettime_ns();
 

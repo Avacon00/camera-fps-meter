@@ -446,6 +446,12 @@ public:
 		QObject::connect(adopt_button_, &QPushButton::clicked, this, [this]() { adopt_target(); });
 		root->addWidget(adopt_button_);
 
+		measure_button_ = new QPushButton(text("MeasureOff"), content);
+		measure_button_->setToolTip(text("MeasureTip"));
+		measure_button_->setEnabled(false);
+		QObject::connect(measure_button_, &QPushButton::clicked, this, [this]() { toggle_measuring(); });
+		root->addWidget(measure_button_);
+
 		record_button_ = new QPushButton(text("RecordStart"), content);
 		record_button_->setEnabled(false);
 		QObject::connect(record_button_, &QPushButton::clicked, this, [this]() { toggle_recording(); });
@@ -483,7 +489,7 @@ private:
 	StatusIcon *icon_ = nullptr;
 	StripWidget *strip_ = nullptr;
 	HistoryWidget *history_ = nullptr;
-	QPushButton *record_button_ = nullptr, *adopt_button_ = nullptr;
+	QPushButton *record_button_ = nullptr, *adopt_button_ = nullptr, *measure_button_ = nullptr;
 
 	std::vector<SharedMeterPtr> meters_;
 	std::string list_signature_;
@@ -567,6 +573,50 @@ private:
 			set_target(cfm::nearest_standard_fps(last_new_fps_));
 	}
 
+	void toggle_measuring()
+	{
+		if (!current_)
+			return;
+		const bool on = !current_->measuring;
+		current_->measuring = on;
+		std::function<void(bool)> persist;
+		{
+			std::lock_guard<std::mutex> g(current_->lock);
+			persist = current_->persist_measuring;
+		}
+		if (persist)
+			persist(on);
+	}
+
+	void show_paused()
+	{
+		hold_.reset();
+		banner_->setVisible(false);
+		shown_level_ = cfm::Level::Unknown;
+		controls_ = CameraControls();
+		show_controls(cfm::Level::Unknown);
+		adopt_button_->setEnabled(false);
+		record_button_->setEnabled(false);
+		icon_->set_level(cfm::Level::Unknown);
+		status_->setText(text("StatusPaused"));
+		big_->setText("–");
+		target_value_->setText("–");
+		delivered_value_->setText("–");
+		new_value_->setText("–");
+		strip_->set_data({}, cfm::Level::Unknown);
+		history_values_.clear();
+		history_->set_data(history_values_, 0);
+		history_title_->setText(text("Last30").arg(static_cast<int>(history_->y_max())));
+		hint_title_->setText(text("StatusPaused"));
+		hint_text_->setText(text("PausedText"));
+		const char *alert = "";
+		frame_->setProperty("alert", alert);
+		frame_->style()->unpolish(frame_);
+		frame_->style()->polish(frame_);
+		measure_button_->setText(text("MeasureOn"));
+		measure_button_->setEnabled(true);
+	}
+
 	void toggle_recording()
 	{
 		if (!current_)
@@ -591,6 +641,8 @@ private:
 		current_.reset();
 		hold_.reset();
 		record_button_->setEnabled(false);
+		measure_button_->setEnabled(false);
+		measure_button_->setText(text("MeasureOff"));
 		record_button_->setText(text("RecordStart"));
 		record_info_->setText("");
 		adopt_button_->setEnabled(false);
@@ -610,6 +662,7 @@ private:
 		hint_text_->setText(text("NoFilter"));
 		history_values_.clear();
 		history_->set_data(history_values_, 0);
+		history_title_->setText(text("Last30").arg(static_cast<int>(history_->y_max())));
 	}
 
 	void refresh_combo(const std::vector<SharedMeterPtr> &list)
@@ -661,6 +714,12 @@ private:
 			hold_.reset();
 		}
 		current_ = m;
+		if (!m->measuring) {
+			show_paused();
+			return;
+		}
+		measure_button_->setText(text("MeasureOff"));
+		measure_button_->setEnabled(true);
 
 		cfm::Snapshot s;
 		std::vector<cfm::FrameMeter::Slot> bars;
