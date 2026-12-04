@@ -1,0 +1,6 @@
+build_*/
+kameratest/kameratest-ergebnisse/
+*.lock.json
+.cache/
+compile_commands.json
+__pycache__/

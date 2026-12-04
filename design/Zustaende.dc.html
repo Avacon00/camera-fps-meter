@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Camera FPS Meter: Zustände und Stream-Overlay</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width:1520px;height:960px">
+<div class="ui" style="width:1520px;height:960px;box-sizing:border-box;padding:32px 40px;background:var(--bg-canvas);display:flex;flex-direction:column;gap:24px">
+  <h1 style="margin:0;font-size:20px;font-weight:600">{{ heading }}</h1>
+  <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:24px;align-items:start">
+    <sc-for list="{{ docks }}" as="item" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:14px;font-weight:600">{{ item.title }}</h2>
+        <dc-import name="Dock" view="{{ item.view }}" hint-size="100%,600px"></dc-import>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:14px;font-weight:600">Stream-Overlay (geplant für Version 1.1)</h2>
+    <div style="display:flex;gap:24px;align-items:center;background:var(--bg-subtle);border:1px solid var(--border-subtle);border-radius:10px;padding:24px">
+      <div class="card floating" style="display:flex;align-items:center;gap:12px;padding:12px 20px">
+        <span class="icon" style="color:var(--accent-primary)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>
+        <span class="mono" style="font-size:28px;font-weight:600">60</span><span style="font-size:13px"><span class="muted">Kamera-FPS</span><br>In Ordnung</span>
+      </div>
+      <div class="card floating" style="display:flex;align-items:center;gap:12px;padding:12px 20px">
+        <span class="icon" style="color:var(--accent-danger)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16h.01M12 8v4M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"></path></svg></span>
+        <span class="mono" style="font-size:28px;font-weight:600">40</span><span style="font-size:13px"><span class="muted">Kamera-FPS</span><br>Zu niedrig</span>
+      </div>
+      <div class="card floating" style="display:flex;align-items:center;gap:12px;padding:12px 20px">
+        <span class="icon muted"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01"></path></svg></span>
+        <span class="mono" style="font-size:28px;font-weight:600">?</span><span style="font-size:13px"><span class="muted">Kamera-FPS</span><br>Unsicher</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["Dunkel","Hell"],"default":"Dunkel"},"$preview":{"width":1520,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+  const light = (this.props.theme ?? 'Dunkel') === 'Hell';
+  const line = (to) => Array.from({length: 31}, (_, i) => {
+    const v = i < 16 ? 60 : to;
+    return (i * 346 / 30).toFixed(1) + ',' + (80 - v * 1.2).toFixed(1);
+  }).join(' ');
+  return {
+    themeClass: light ? 'theme-light' : 'theme-dark',
+    heading: 'Vier Zustände des Docks, ' + (light ? 'Hellmodus' : 'Dunkelmodus') + ' (Beispielwerte)',
+    docks: [
+      { title: 'Flüssig', view: { format: 'NV12', level: 'good', status: 'Flüssig', fresh: '60', delivered: '60', pattern: 'ok', stripLabel: 'Alle Takte mit neuem Bild', history: line(60), historyLabel: 'Konstant 60', hintTitle: 'Alles flüssig', hintText: 'Die Kamera liefert so viele neue Bilder wie eingestellt.' } },
+      { title: 'Wenig Licht: Kamera liefert weniger', view: { format: 'NV12', level: 'bad', status: 'Deutlich unter dem Ziel', fresh: '40', delivered: '40', pattern: 'gap', stripLabel: 'Jeder dritte Takt ist eine Lücke', history: line(40), historyLabel: 'Von 60 auf 40 gefallen', hintTitle: 'Vermutung: Belichtung zu lang', hintText: '40 Bilder passen zu etwa 25 ms. Mehr Licht oder höchstens 16,7 ms belichten.' } },
+      { title: 'Signal wiederholt Bilder', view: { format: 'YUY2', level: 'bad', status: 'Jedes zweite Bild doppelt', fresh: '30', delivered: '60', pattern: 'dup', stripLabel: 'Abwechselnd neues Bild und Duplikat', history: line(30), historyLabel: 'Von 60 auf 30 gefallen', hintTitle: 'OBS bekommt 60, neu sind 30', hintText: 'Kamera, Capture Card oder virtuelle Kamera wiederholt Bilder. Belichtung und Ausgabe prüfen.' } },
+      { title: 'Messung unsicher', view: { format: 'MJPEG', level: 'unsure', status: 'Neue Bilder nicht eindeutig', fresh: '?', delivered: '60', pattern: 'unsure', stripLabel: 'Bildinhalt nicht sicher bewertbar', history: '', historyLabel: 'Kein Verlauf bei unsicherer Messung', hintTitle: 'Lieber keine falsche Zahl', hintText: 'Der Bildvergleich ist bei diesem Signal nicht eindeutig. Wenn möglich NV12 oder YUY2 wählen.' } }
+    ]
+  };
+}
+}
+</script>
+</body>
+</html>
