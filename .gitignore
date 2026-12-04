@@ -6,8 +6,4 @@ compile_commands.json
 __pycache__/
 
 # Lokale Arbeitsanweisungen (nicht öffentlich)
-AGENTS.md
-CLAUDE.md
-START-PROMPT.md
 dist/
-docs/STATUS.md

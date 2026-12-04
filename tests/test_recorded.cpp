@@ -1,4 +1,4 @@
-// Prüfung gegen die echten Aufnahmen vom 4. Dezember 2026 (EMEET S600L, MJPEG 1080p60).
+// Prüfung gegen die echten Aufnahmen vom 4. Dezember 2026 (MJPEG 1080p60).
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <fstream>
 #include <sstream>
