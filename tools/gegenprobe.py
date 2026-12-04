@@ -21,11 +21,11 @@ FAELLE = {
     "C_24in60_exakt": ("testsrc2=size=1280x720:rate=24", "fps=60", 60, 24, None, 1.0),
     "D_30in60_rauschen": ("testsrc2=size=1280x720:rate=30", "fps=60,noise=alls=1:allf=t", 60, 30, None, 1.0),
     "F_40neu": ("testsrc2=size=1280x720:rate=40", "noise=alls=2:allf=t", 40, 40, None, 1.0),
-    # Ruhiges Bild: neu nicht sicher bestimmbar, "unsicher" ist die richtige Antwort, die Spanne muss die Wahrheit enthalten
-    "E_still_rauschen": ("gradients=size=1280x720:rate=60:speed=0.0001", "noise=alls=2:allf=t", 60, 60, "unsicher", 1.0),
+    # Ruhiges Bild: neu nicht sicher bestimmbar, "unsure" ist die richtige Antwort, die Spanne muss die Wahrheit enthalten
+    "E_still_rauschen": ("gradients=size=1280x720:rate=60:speed=0.0001", "noise=alls=2:allf=t", 60, 60, "unsure", 1.0),
 }
-ZEILE = re.compile(r"\[camera-fps-meter\] \[([^\]]+)\] geliefert ([\d.]+) \(Zeitstempel der Quelle: ([^)]*)\) \| "
-                   r"neu ([\d.]+)(?: bis ([\d.]+))? \[([^\]]+)\] \| größter Abstand (\d+) ms \| (\w+) (\d+x\d+) \| Messzeit (\d+) us")
+ZEILE = re.compile(r"\[camera-fps-meter\] \[([^\]]+)\] delivered ([\d.]+) \(source timestamp: ([^)]*)\) \| "
+                   r"new ([\d.]+)(?: to ([\d.]+))? \[([^\]]+)\] \| largest gap (\d+) ms \| (\w+) (\d+x\d+) \| measuring time (\d+) us")
 
 
 def quelle(name, local_file):

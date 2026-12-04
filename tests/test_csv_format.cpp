@@ -31,7 +31,7 @@ TEST_CASE("Sekundenzeile")
 	s.status = NewStatus::NoRepeats;
 	s.max_gap_ms = 33.4;
 	s.warming_up = false;
-	CHECK(second_csv_row(7, s, "I422") == "7;40.0;40.0;40.0;40.0;keine_wiederholungen;33.4;I422;0\n");
+	CHECK(second_csv_row(7, s, "I422") == "7;40.0;40.0;40.0;40.0;no_repeats;33.4;I422;0\n");
 }
 
 TEST_CASE("Semikolon und Zeilenumbruch im Formatnamen zerstören die Tabelle nicht")
@@ -42,6 +42,6 @@ TEST_CASE("Semikolon und Zeilenumbruch im Formatnamen zerstören die Tabelle nic
 TEST_CASE("Dateinamen werden bereinigt")
 {
 	CHECK(safe_file_part("Videoaufnahmegerät (V4L2)") == "Videoaufnahmeger__t__V4L2_");
-	CHECK(safe_file_part("") == "kamera");
+	CHECK(safe_file_part("") == "camera");
 	CHECK(safe_file_part("../../etc") == "______etc");
 }

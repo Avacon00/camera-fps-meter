@@ -24,7 +24,7 @@ std::string clean_field(const std::string &s)
 
 std::string frame_csv_header()
 {
-	return "bild;zeit_s;abstand_ms;unterschied;format;breite;hoehe\n";
+	return "frame;time_s;interval_ms;difference;format;width;height\n";
 }
 
 std::string frame_csv_row(uint64_t index, double time_s, double interval_ms, double diff, const std::string &format,
@@ -42,7 +42,7 @@ std::string frame_csv_row(uint64_t index, double time_s, double interval_ms, dou
 
 std::string second_csv_header()
 {
-	return "sekunde;geliefert;neu;neu_von;neu_bis;status;groesster_abstand_ms;format;aufwaermphase\n";
+	return "second;delivered;new;new_from;new_to;status;largest_gap_ms;format;warming_up\n";
 }
 
 std::string second_csv_row(int second, const Snapshot &s, const std::string &format)
@@ -56,15 +56,15 @@ const char *status_id(NewStatus s)
 {
 	switch (s) {
 	case NewStatus::Learning:
-		return "lernt";
+		return "learning";
 	case NewStatus::NoRepeats:
-		return "keine_wiederholungen";
+		return "no_repeats";
 	case NewStatus::Separated:
-		return "getrennt";
+		return "separated";
 	case NewStatus::Unsure:
-		return "unsicher";
+		return "unsure";
 	case NewStatus::Quiet:
-		return "ruhig";
+		return "quiet";
 	}
 	return "?";
 }
@@ -77,7 +77,7 @@ std::string safe_file_part(const std::string &name)
 				c == '_';
 		out += ok ? static_cast<char>(c) : '_';
 	}
-	return out.empty() ? "kamera" : out;
+	return out.empty() ? "camera" : out;
 }
 
 } // namespace cfm

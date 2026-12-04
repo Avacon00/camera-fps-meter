@@ -49,12 +49,12 @@ TEST_CASE("Aufzeichnung schreibt Bild- und Sekundendatei")
 
 	auto f = lines_of(fpath), sl = lines_of(spath);
 	REQUIRE(f.size() == 4);
-	CHECK(f[0] == "bild;zeit_s;abstand_ms;unterschied;format;breite;hoehe");
+	CHECK(f[0] == "frame;time_s;interval_ms;difference;format;width;height");
 	CHECK(f[1] == "0;0.000000;;;I422;1920;1080");
 	CHECK(f[2] == "1;0.016667;16.667;2.50000;I422;1920;1080");
 	CHECK(f[3] == "2;0.050000;33.333;3.00000;I422;1920;1080");
 	REQUIRE(sl.size() == 2);
-	CHECK(sl[1].rfind("0;40.0;40.0;40.0;40.0;keine_wiederholungen;", 0) == 0);
+	CHECK(sl[1].rfind("0;40.0;40.0;40.0;40.0;no_repeats;", 0) == 0);
 	CHECK(fpath.find("Videoaufnahmeger__t__V4L2_-") != std::string::npos);
 
 	fs::remove_all(dir);

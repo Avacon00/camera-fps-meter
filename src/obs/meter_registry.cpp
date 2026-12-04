@@ -47,8 +47,8 @@ bool SharedMeter::start_recording(const std::string &dir)
 	localtime_r(&now, &tmv);
 	strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", &tmv);
 	const std::string base = dir + "/" + cfm::safe_file_part(name) + "-" + stamp;
-	rec.frames_path = base + "-bilder.csv";
-	rec.seconds_path = base + "-sekunden.csv";
+	rec.frames_path = base + "-frames.csv";
+	rec.seconds_path = base + "-seconds.csv";
 	rec.frames = fopen(rec.frames_path.c_str(), "w");
 	rec.seconds = fopen(rec.seconds_path.c_str(), "w");
 	if (!rec.frames || !rec.seconds) {

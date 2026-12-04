@@ -54,7 +54,6 @@ The filter looks at every frame that arrives (arrival time from `os_gettime_ns`,
 - The camera automation/exposure readout works only for V4L2 cameras (Linux). Elsewhere the dock shows the general hint only.
 - Not yet tested: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
 - The filter works on sources that deliver frames asynchronously (cameras, capture cards), not on game or display capture.
-- The log lines and CSV headers are currently in German.
 
 ## Languages
 

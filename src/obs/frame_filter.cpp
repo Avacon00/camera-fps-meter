@@ -96,11 +96,11 @@ const char *format_name(enum video_format f)
 const char *status_name(cfm::NewStatus s)
 {
 	switch (s) {
-	case cfm::NewStatus::Learning: return "lernt";
-	case cfm::NewStatus::NoRepeats: return "keine Wiederholungen";
-	case cfm::NewStatus::Separated: return "getrennt";
-	case cfm::NewStatus::Unsure: return "unsicher";
-	case cfm::NewStatus::Quiet: return "unsicher (ruhiges Bild)";
+	case cfm::NewStatus::Learning: return "learning";
+	case cfm::NewStatus::NoRepeats: return "no repeats";
+	case cfm::NewStatus::Separated: return "separated";
+	case cfm::NewStatus::Unsure: return "unsure";
+	case cfm::NewStatus::Quiet: return "unsure (still image)";
 	}
 	return "?";
 }
@@ -261,24 +261,24 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 		if (d->shared->recording())
 			d->shared->record_second(a, format_name(frame->format));
 		if (d->log_enabled) {
-			char stamp_text[48] = "nicht verfügbar";
+			char stamp_text[48] = "unavailable";
 			if (d->stamp_ok) {
 				const cfm::Snapshot s = d->stamp.snapshot(static_cast<int64_t>(frame->timestamp));
 				snprintf(stamp_text, sizeof stamp_text, "%.1f", s.delivered_fps);
 			}
 			char neu[64];
 			if (a.status == cfm::NewStatus::Unsure || a.status == cfm::NewStatus::Quiet)
-				snprintf(neu, sizeof neu, "%.1f bis %.1f", a.new_fps_low, a.new_fps_high);
+				snprintf(neu, sizeof neu, "%.1f to %.1f", a.new_fps_low, a.new_fps_high);
 			else
 				snprintf(neu, sizeof neu, "%.1f", a.new_fps);
 			const double avg_us = d->measure_frames ? static_cast<double>(d->measure_ns_total) / 1e3 /
 									  static_cast<double>(d->measure_frames)
 								: 0.0;
 			obs_log(LOG_INFO,
-				"[%s] geliefert %.1f (Zeitstempel der Quelle: %s) | neu %s [%s] | größter Abstand %.0f ms | %s %ux%u | Messzeit %.0f us je Bild%s",
+				"[%s] delivered %.1f (source timestamp: %s) | new %s [%s] | largest gap %.0f ms | %s %ux%u | measuring time %.0f us per frame%s",
 				d->shared->name.c_str(), a.delivered_fps, stamp_text, neu, status_name(a.status), a.max_gap_ms,
 				format_name(frame->format), frame->width, frame->height, avg_us,
-				a.warming_up ? " | sammelt noch" : "");
+				a.warming_up ? " | still collecting" : "");
 		}
 		d->measure_ns_total = 0;
 		d->measure_frames = 0;

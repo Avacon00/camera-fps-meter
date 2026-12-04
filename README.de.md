@@ -54,7 +54,6 @@ Der Filter betrachtet jedes ankommende Bild (Ankunftszeit über `os_gettime_ns`,
 - Das Auslesen von Automatik und Belichtung geht nur bei V4L2-Kameras (Linux). Anderswo zeigt das Dock nur den allgemeinen Hinweis.
 - Noch nicht getestet: Capture Cards, DSLM über HDMI, H.264/HEVC-Quellen, PipeWire-Kameras, GPU-Bilder.
 - Der Filter arbeitet auf Quellen, die Bilder asynchron liefern (Kameras, Capture Cards), nicht auf Spiel- oder Bildschirmaufnahme.
-- Log-Zeilen und CSV-Kopfzeilen sind derzeit deutsch.
 
 ## Sprachen
 
