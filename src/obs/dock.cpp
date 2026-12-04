@@ -45,7 +45,6 @@ namespace {
 constexpr const char *kDockId = "camera-fps-meter-dock";
 constexpr int kTickMs = 250;
 constexpr size_t kHistoryPoints = 120; // 30 Sekunden bei 4 Werten pro Sekunde
-constexpr size_t kStripSlots = 60;
 
 struct Tokens {
 	QColor canvas, surface, subtle, border, text, muted, primary, secondary, info, danger;
@@ -728,17 +727,20 @@ private:
 		int target_setting = 0;
 		bool recording = false;
 		const int64_t now = static_cast<int64_t>(os_gettime_ns());
+		const int auto_fps = auto_target_fps();
 		{
 			std::lock_guard<std::mutex> g(m->lock);
 			s = m->meter.snapshot(now);
-			bars = m->meter.strip(now, kStripSlots);
+			// ein Strich pro Takt des Soll (50 Striche bei Soll 50), in vernünftigen Grenzen
+			const int tick_target = m->target_fps > 0 ? m->target_fps : auto_fps;
+			bars = m->meter.strip(now, static_cast<size_t>(std::clamp(tick_target, 24, 120)));
 			format = m->format;
 			target_setting = m->target_fps;
 			recording = m->recording();
 			rec_path = m->rec.frames_path;
 			device = m->device;
 		}
-		const int target = target_setting > 0 ? target_setting : auto_target_fps();
+		const int target = target_setting > 0 ? target_setting : auto_fps;
 		const cfm::Level level = hold_.update(now, cfm::classify(s, target));
 		const cfm::Hint hint = cfm::make_hint(s, target, level);
 		show(s, bars, level, hint, target, format);
@@ -881,13 +883,34 @@ private:
 			title = text("HintGoodTitle");
 			body = text("HintGoodText");
 			break;
-		case cfm::HintKind::ExposureTooLong:
-			title = text("HintExposureTitle");
-			body = text("HintExposureText")
-				       .arg(std::lround(hint.a))
-				       .arg(hint.b, 0, 'f', 0)
-				       .arg(1000.0 / std::max(1, target), 0, 'f', 1);
+		case cfm::HintKind::ExposureTooLong: {
+			const double frame_ms = 1000.0 / std::max(1, target);
+			const cfm::ExposureFit fit = cfm::exposure_fit(controls_.exposure_ms, target);
+			if (fit == cfm::ExposureFit::TooLong) {
+				// Belichtungszeit ist bekannt (manuell) und länger als ein Takt: das erklärt die Rate.
+				title = text("HintExposureKnownTitle");
+				body = text("HintExposureKnownText")
+					       .arg(controls_.exposure_ms, 0, 'f', 1)
+					       .arg(frame_ms, 0, 'f', 1)
+					       .arg(std::lround(hint.a));
+			} else if (fit == cfm::ExposureFit::Fits) {
+				// Belichtung passt: der übliche Verdacht trifft nicht zu.
+				title = text("HintExposureOkTitle");
+				body = text("HintExposureOkText")
+					       .arg(controls_.exposure_ms, 0, 'f', 1)
+					       .arg(frame_ms, 0, 'f', 1);
+			} else if (controls_.exposure == CtrlState::Auto) {
+				title = text("HintExposureAutoTitle");
+				body = text("HintExposureAutoText").arg(frame_ms, 0, 'f', 1);
+			} else {
+				title = text("HintExposureTitle");
+				body = text("HintExposureText")
+					       .arg(std::lround(hint.a))
+					       .arg(hint.b, 0, 'f', 0)
+					       .arg(frame_ms, 0, 'f', 1);
+			}
 			break;
+		}
 		case cfm::HintKind::RepeatedFrames:
 			title = text("HintRepeatTitle").arg(std::lround(hint.a)).arg(std::lround(hint.b));
 			body = text("HintRepeatText");

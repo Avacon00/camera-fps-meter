@@ -141,3 +141,14 @@ TEST_CASE("Streifen der letzten Sekunde")
 		CHECK(count(v, Slot::Unknown) >= 55);
 	}
 }
+
+TEST_CASE("exposure_fit: Belichtung gegen Takt des Soll")
+{
+	using cfm::ExposureFit;
+	CHECK(cfm::exposure_fit(23.8, 60) == ExposureFit::TooLong);
+	CHECK(cfm::exposure_fit(14.9, 60) == ExposureFit::Fits);
+	CHECK(cfm::exposure_fit(16.7, 60) == ExposureFit::Fits); // genau ein Takt
+	CHECK(cfm::exposure_fit(23.8, 30) == ExposureFit::Fits); // bei 30 reicht ein Takt von 33 ms
+	CHECK(cfm::exposure_fit(0.0, 60) == ExposureFit::Unknown);
+	CHECK(cfm::exposure_fit(10.0, 0) == ExposureFit::Unknown);
+}

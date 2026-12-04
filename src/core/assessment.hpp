@@ -53,6 +53,11 @@ struct Hint {
 
 Hint make_hint(const Snapshot &s, int target_fps, Level level);
 
+// Passt eine (manuell eingestellte) Belichtungszeit zur Soll-Bildrate? Ein Bild darf höchstens einen Takt lang
+// belichtet werden (1000 / Soll ms); etwas Toleranz für Rundung. exposure_ms <= 0 oder target <= 0: Unknown.
+enum class ExposureFit { Unknown, Fits, TooLong };
+ExposureFit exposure_fit(double exposure_ms, int target_fps);
+
 // Nächste übliche Bildrate (24, 25, 30, 48, 50, 60, 100, 120) zu einem gemessenen Wert.
 int nearest_standard_fps(double fps);
 

@@ -15,6 +15,7 @@ struct CameraControls {
 	CtrlState focus = CtrlState::Unknown;
 	CtrlState exposure = CtrlState::Unknown;
 	CtrlState white_balance = CtrlState::Unknown;
+	double exposure_ms = 0.0; // Belichtungszeit, nur gültig wenn exposure == Manual, sonst 0
 
 	bool any_known() const
 	{

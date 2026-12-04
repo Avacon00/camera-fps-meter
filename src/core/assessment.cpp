@@ -94,3 +94,12 @@ int nearest_standard_fps(double fps)
 }
 
 } // namespace cfm
+
+namespace cfm {
+ExposureFit exposure_fit(double exposure_ms, int target_fps)
+{
+	if (exposure_ms <= 0.0 || target_fps <= 0)
+		return ExposureFit::Unknown;
+	return exposure_ms > 1000.0 / target_fps * 1.02 ? ExposureFit::TooLong : ExposureFit::Fits;
+}
+} // namespace cfm
