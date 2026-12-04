@@ -33,13 +33,13 @@
     },
     "platformConfig": {
         "macos": {
-            "bundleId": "com.example.camera-fps-meter"
+            "bundleId": "io.github.avacon00.camera-fps-meter"
         }
     },
     "name": "camera-fps-meter",
     "displayName": "Camera FPS Meter",
     "version": "0.1.0",
     "author": "Camera FPS Meter contributors",
-    "website": "https://example.com",
-    "email": "noreply@example.com"
+    "website": "https://github.com/Avacon00/camera-fps-meter",
+    "email": "96986894+Avacon00@users.noreply.github.com"
 }
