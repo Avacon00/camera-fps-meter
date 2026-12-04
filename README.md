@@ -153,7 +153,7 @@ These are file sources. Capture cards, mirrorless cameras, H.264/HEVC and PipeWi
 
 ## Limitations
 
-- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows is planned for 1.0 and has not been built or tested yet.** macOS is untested.
+- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows is planned for 1.0: it compiles in CI, but has not been run or tested yet** (the camera-automation hints are Linux-only for now). macOS is untested and not built in CI.
 - Reading focus/exposure/white balance works only for V4L2 cameras (Linux). Elsewhere the dock shows the general hint only.
 - Not tested yet: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
 

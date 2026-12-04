@@ -153,7 +153,7 @@ Das sind Dateiquellen. Capture Cards, spiegellose Kameras, H.264/HEVC und PipeWi
 
 ## Einschränkungen
 
-- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows ist für 1.0 geplant und noch nicht gebaut oder getestet.** macOS ist ungetestet.
+- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows ist für 1.0 geplant: es kompiliert in der CI, wurde aber noch nicht ausgeführt oder getestet** (die Kamera-Automatik-Hinweise gibt es vorerst nur unter Linux). macOS ist ungetestet und wird in der CI nicht gebaut.
 - Fokus, Belichtung und Weißabgleich lassen sich nur bei V4L2-Kameras (Linux) auslesen. Anderswo zeigt das Dock nur den allgemeinen Hinweis.
 - Noch nicht getestet: Capture Cards, DSLM über HDMI, H.264/HEVC-Quellen, PipeWire-Kameras, GPU-Bilder.
 
