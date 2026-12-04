@@ -483,9 +483,8 @@ private:
 	       *auto_wb_ = nullptr, *auto_hint_ = nullptr;
 	QWidget *auto_box_ = nullptr;
 	CameraControls controls_;
-	int controls_tick_ = 0;
+	CameraControlsPoller poller_;
 	cfm::Level shown_level_ = cfm::Level::Unknown;
-	const SharedMeter *last_device_owner_ = nullptr;
 	StatusIcon *icon_ = nullptr;
 	StripWidget *strip_ = nullptr;
 	HistoryWidget *history_ = nullptr;
@@ -590,6 +589,7 @@ private:
 
 	void show_paused()
 	{
+		poller_.set_device("");
 		hold_.reset();
 		banner_->setVisible(false);
 		shown_level_ = cfm::Level::Unknown;
@@ -638,6 +638,7 @@ private:
 
 	void show_empty()
 	{
+		poller_.set_device("");
 		current_.reset();
 		hold_.reset();
 		record_button_->setEnabled(false);
@@ -742,10 +743,8 @@ private:
 		const cfm::Hint hint = cfm::make_hint(s, target, level);
 		show(s, bars, level, hint, target, format);
 		update_alert(level, s, target);
-		if (controls_tick_++ % 8 == 0 || selected_ != last_device_owner_) {
-			controls_ = read_camera_controls(device);
-			last_device_owner_ = selected_;
-		}
+		poller_.set_device(device);
+		controls_ = poller_.latest();
 		show_controls(level);
 
 		// Bedienung

@@ -44,3 +44,56 @@ CameraControls read_camera_controls(const std::string &)
 	return {};
 }
 #endif
+
+CameraControlsPoller::CameraControlsPoller(std::chrono::seconds interval) : interval_(interval)
+{
+	thread_ = std::thread([this]() { run(); });
+}
+
+CameraControlsPoller::~CameraControlsPoller()
+{
+	{
+		std::lock_guard<std::mutex> g(m_);
+		stop_ = true;
+	}
+	cv_.notify_all();
+	if (thread_.joinable())
+		thread_.join();
+}
+
+void CameraControlsPoller::set_device(const std::string &device)
+{
+	std::lock_guard<std::mutex> g(m_);
+	if (device == device_)
+		return;
+	device_ = device;
+	device_changed_ = true;
+	if (device.empty())
+		result_ = CameraControls();
+	cv_.notify_all();
+}
+
+CameraControls CameraControlsPoller::latest()
+{
+	std::lock_guard<std::mutex> g(m_);
+	return result_;
+}
+
+void CameraControlsPoller::run()
+{
+	std::unique_lock<std::mutex> lk(m_);
+	while (!stop_) {
+		if (device_.empty()) {
+			cv_.wait(lk, [this]() { return stop_ || !device_.empty(); });
+			continue;
+		}
+		const std::string dev = device_;
+		device_changed_ = false;
+		lk.unlock();
+		const CameraControls c = read_camera_controls(dev);
+		lk.lock();
+		if (dev == device_)
+			result_ = c;
+		cv_.wait_for(lk, interval_, [this]() { return stop_ || device_changed_; });
+	}
+}
