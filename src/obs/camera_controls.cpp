@@ -22,9 +22,11 @@ bool get_ctrl(int fd, unsigned id, int &value)
 CameraControls read_camera_controls(const std::string &device)
 {
 	CameraControls r;
-	if (device.rfind("/dev/video", 0) != 0)
+	// nur /dev/video<Ziffern>, keine Pfadtricks wie /dev/video/../x
+	if (device.rfind("/dev/video", 0) != 0 || device.size() <= 10 ||
+	    device.find_first_not_of("0123456789", 10) != std::string::npos)
 		return r;
-	const int fd = open(device.c_str(), O_RDWR | O_NONBLOCK);
+	const int fd = open(device.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
 	if (fd < 0)
 		return r;
 	int v = 0;

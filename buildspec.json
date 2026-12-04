@@ -5,8 +5,8 @@
             "baseUrl": "https://github.com/obsproject/obs-studio/archive/refs/tags",
             "label": "OBS sources",
             "hashes": {
-                "macos": "39751f067bacc13d44b116c5138491b5f1391f91516d3d590d874edd21292291",
-                "windows-x64": "2c8427c10b55ac6d68008df2e9a3e82f4647aaad18f105e30d4713c2de678ccf"
+                "macos": "628f260c39148bac1ca554207a5766e24d3e3beb3fdd5a292dc623a3fbed7cfc",
+                "windows-x64": "755598c6051dc40c92092932a33de254b0fa9c97fb9af72f8fcf7be66c4ea91a"
             }
         },
         "prebuilt": {

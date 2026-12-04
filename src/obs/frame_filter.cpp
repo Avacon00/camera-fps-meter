@@ -89,7 +89,7 @@ const char *format_name(enum video_format f)
 	case VIDEO_FORMAT_I010: return "I010";
 	case VIDEO_FORMAT_P010: return "P010";
 	case VIDEO_FORMAT_I210: return "I210";
-	default: return "anderes";
+	default: return "other";
 	}
 }
 

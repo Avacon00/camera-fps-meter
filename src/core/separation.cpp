@@ -8,6 +8,8 @@ namespace cfm {
 
 double quantile_sorted(const std::vector<double> &sorted, double q)
 {
+	if (sorted.empty())
+		return 0.0;
 	size_t i = static_cast<size_t>(q * static_cast<double>(sorted.size()));
 	return sorted[std::min(sorted.size() - 1, i)];
 }

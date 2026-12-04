@@ -4,9 +4,25 @@
 #include <algorithm>
 #include <ctime>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "csv_format.hpp"
 
 namespace {
+// Öffnet Dateien mit UTF-8-Pfad (unter Windows über die Wide-Variante).
+FILE *os_fopen(const char *path, const char *mode)
+{
+#ifdef _WIN32
+	wchar_t wp[1024], wm[8];
+	if (!MultiByteToWideChar(CP_UTF8, 0, path, -1, wp, 1024) || !MultiByteToWideChar(CP_UTF8, 0, mode, -1, wm, 8))
+		return nullptr;
+	return _wfopen(wp, wm);
+#else
+	return fopen(path, mode);
+#endif
+}
 std::mutex g_lock;
 std::vector<SharedMeterPtr> g_meters;
 } // namespace
@@ -44,13 +60,17 @@ bool SharedMeter::start_recording(const std::string &dir)
 	char stamp[32];
 	const time_t now = time(nullptr);
 	struct tm tmv;
+#ifdef _WIN32
+	localtime_s(&tmv, &now);
+#else
 	localtime_r(&now, &tmv);
+#endif
 	strftime(stamp, sizeof stamp, "%Y%m%d-%H%M%S", &tmv);
 	const std::string base = dir + "/" + cfm::safe_file_part(name) + "-" + stamp;
 	rec.frames_path = base + "-frames.csv";
 	rec.seconds_path = base + "-seconds.csv";
-	rec.frames = fopen(rec.frames_path.c_str(), "w");
-	rec.seconds = fopen(rec.seconds_path.c_str(), "w");
+	rec.frames = os_fopen(rec.frames_path.c_str(), "w");
+	rec.seconds = os_fopen(rec.seconds_path.c_str(), "w");
 	if (!rec.frames || !rec.seconds) {
 		stop_recording();
 		return false;
