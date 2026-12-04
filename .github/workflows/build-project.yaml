@@ -73,6 +73,9 @@ jobs:
 
   macos-build:
     name: Build for macOS 🍏
+    # Disabled: OBS 33.0.2 needs the macOS 26.5 SDK (newer Xcode than this runner setup) and macOS is untested.
+    # Re-enable after updating the Xcode step below.
+    if: false
     runs-on: macos-15
     needs: check-event
     defaults:
