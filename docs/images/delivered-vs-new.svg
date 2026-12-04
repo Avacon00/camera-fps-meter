@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 466" width="720" height="466" role="img" aria-label="Delivered versus new frames: three examples">
+<rect width="720" height="466" rx="14" fill="#222428"/>
+<text x="32" y="44" fill="#EAE7E1" font-size="17" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Healthy camera</text>
+<text x="32" y="66" fill="#9A9892" font-size="13" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Every tick brings a new picture</text>
+<rect x="32.0" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="53.9" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="75.7" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="97.6" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="119.5" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="141.3" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="163.2" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="185.1" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="206.9" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="228.8" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="250.7" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="272.5" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="294.4" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="316.3" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="338.1" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="360.0" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="381.9" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="403.7" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="425.6" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="447.5" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="469.3" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="491.2" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="513.1" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="534.9" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="556.8" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="578.7" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="600.5" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="622.4" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="644.3" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="666.1" y="80" width="13.6" height="38" fill="#8FB39E"/>
+<text x="32" y="142" fill="#EAE7E1" font-size="14" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif"><tspan font-weight="600">60 delivered · 60 new</tspan>  — OBS and the camera agree</text>
+<text x="32" y="170" fill="#EAE7E1" font-size="17" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Source repeats frames</text>
+<text x="32" y="192" fill="#9A9892" font-size="13" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">A 30 fps camera padded to 60 fps (every second picture is a copy)</text>
+<rect x="32.0" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="53.9" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="75.7" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="97.6" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="119.5" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="141.3" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="163.2" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="185.1" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="206.9" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="228.8" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="250.7" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="272.5" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="294.4" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="316.3" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="338.1" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="360.0" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="381.9" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="403.7" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="425.6" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="447.5" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="469.3" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="491.2" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="513.1" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="534.9" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="556.8" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="578.7" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="600.5" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="622.4" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<rect x="644.3" y="206" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="666.1" y="226" width="13.6" height="18" fill="#D9A08B"/>
+<text x="32" y="268" fill="#EAE7E1" font-size="14" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif"><tspan font-weight="600">60 delivered · 30 new</tspan>  — OBS says 60, but only half are new</text>
+<text x="32" y="296" fill="#EAE7E1" font-size="17" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Camera drops frames</text>
+<text x="32" y="318" fill="#9A9892" font-size="13" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Long exposure in low light: one tick in three never arrives</text>
+<rect x="32.0" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="53.9" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="76.5" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="97.6" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="119.5" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="142.1" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="163.2" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="185.1" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="207.7" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="228.8" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="250.7" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="273.3" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="294.4" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="316.3" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="338.9" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="360.0" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="381.9" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="404.5" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="425.6" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="447.5" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="470.1" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="491.2" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="513.1" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="535.7" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="556.8" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="578.7" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="601.3" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<rect x="622.4" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="644.3" y="332" width="13.6" height="38" fill="#8FB39E"/>
+<rect x="666.9" y="332.75" width="12.1" height="36.5" fill="none" stroke="#D68888" stroke-width="1.5"/>
+<text x="32" y="394" fill="#EAE7E1" font-size="14" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif"><tspan font-weight="600">40 delivered · 40 new</tspan>  — OBS still shows 60 FPS output</text>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#9A9892">
+<rect x="32" y="430" width="8" height="16" fill="#8FB39E"/><text x="46" y="443">tall = new picture</text>
+<rect x="190" y="438" width="8" height="8" fill="#D9A08B"/><text x="204" y="446">short = repeat of the previous picture</text>
+<rect x="460.75" y="430.75" width="6.5" height="14.5" fill="none" stroke="#D68888" stroke-width="1.5"/><text x="474" y="443">outline = gap (frame missing)</text></g>
+</svg>

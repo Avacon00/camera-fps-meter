@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-label="So misst das Plugin">
+<rect width="720" height="360" rx="14" fill="#222428"/>
+<text x="24" y="36" fill="#EAE7E1" font-size="16" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">So wird gemessen</text>
+<rect x="24" y="70" width="128" height="104" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="88.0" y="98" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Kamera</text>
+<text x="88.0" y="122" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">USB, Capture Card</text>
+<text x="88.0" y="140" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">oder HDMI</text>
+<rect x="184" y="70" width="128" height="104" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="248.0" y="98" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">OBS-Quelle</text>
+<text x="248.0" y="122" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">dekodiert MJPEG usw.</text>
+<text x="248.0" y="140" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">liefert Bilder</text>
+<rect x="344" y="50" width="172" height="144" rx="10" fill="#2B3530" stroke="#8FB39E" stroke-width="1.5"/>
+<text x="430.0" y="78" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Camera FPS Meter</text>
+<text x="430.0" y="102" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Filter auf der Quelle</text>
+<text x="430.0" y="120" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">schaut jedes Bild an:</text>
+<text x="430.0" y="138" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">96×54 Helligkeitsraster</text>
+<text x="430.0" y="156" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">gegen das vorige Bild</text>
+<text x="430.0" y="174" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Video bleibt unverändert</text>
+<rect x="548" y="70" width="148" height="104" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="622.0" y="98" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Messkern</text>
+<text x="622.0" y="122" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">reines C++, getestet</text>
+<text x="622.0" y="140" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">geliefert · neu</text>
+<text x="622.0" y="158" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Status · Rate</text>
+<line x1="152" y1="122" x2="178" y2="122" stroke="#9A9892" stroke-width="1.75"/><polygon points="184,122 176,117 176,127" fill="#9A9892"/>
+<line x1="312" y1="122" x2="338" y2="122" stroke="#9A9892" stroke-width="1.75"/><polygon points="344,122 336,117 336,127" fill="#9A9892"/>
+<line x1="516" y1="122" x2="542" y2="122" stroke="#9A9892" stroke-width="1.75"/><polygon points="548,122 540,117 540,127" fill="#9A9892"/>
+<path d="M622 174 V214 H240 V244" fill="none" stroke="#9A9892" stroke-width="1.75"/>
+<path d="M622 214 H432 V244" fill="none" stroke="#9A9892" stroke-width="1.75"/>
+<line x1="622" y1="214" x2="622" y2="244" stroke="#9A9892" stroke-width="1.75"/>
+<rect x="160" y="244" width="160" height="86" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="240.0" y="272" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Dock</text>
+<text x="240.0" y="296" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Ampel, Streifen,</text>
+<text x="240.0" y="314" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Verlauf, Hinweise</text>
+<rect x="352" y="244" width="160" height="86" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="432.0" y="272" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">CSV-Aufzeichnung</text>
+<text x="432.0" y="296" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">pro Bild, pro Sekunde</text>
+<rect x="544" y="244" width="152" height="86" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+<text x="620.0" y="272" text-anchor="middle" fill="#EAE7E1" font-size="15" font-weight="600" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">OBS-Log</text>
+<text x="620.0" y="296" text-anchor="middle" fill="#9A9892" font-size="12.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">eine Zeile pro Sekunde</text>
+<text x="24" y="346" fill="#9A9892" font-size="12" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">Zeitbasis ist die Ankunftszeit jedes Bildes (Zeitstempel der Quelle sind nicht bei jeder Kamera verlässlich).</text>
+</svg>

@@ -1,39 +1,109 @@
+<div align="center">
+
 # Camera FPS Meter
+
+**See how many frames your camera *really* delivers – live, inside OBS.**
+
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
+![Linux](https://img.shields.io/badge/Linux-tested-2ea44f)
+![Windows](https://img.shields.io/badge/Windows-planned-lightgrey)
+![Status](https://img.shields.io/badge/status-early%200.1.0-orange)
 
 **English** · [Deutsch](README.de.md)
 
-An OBS Studio plugin that shows how many frames your camera **really** delivers, and how many of them contain **new** picture content.
+<table>
+<tr>
+<td align="center"><img src="docs/images/dock-ok-en.png" width="300" alt="Dock showing a smooth 60 FPS camera"><br><sub>Smooth: 60 new frames per second</sub></td>
+<td align="center"><img src="docs/images/dock-drop-en.png" width="300" alt="Dock showing a drop to 41 FPS with an alert"><br><sub>Drop: OBS says 60, the camera delivers 41</sub></td>
+</tr>
+</table>
 
-Cameras often drop to 40 or 30 frames per second in low light or with a long exposure time, while OBS keeps showing "60 FPS". The plugin makes this visible live, inside OBS.
+<sub>Both screenshots are the real dock, rendered with recordings from a 1080p60 USB webcam.</sub>
 
-> **Status: early version 0.1.0, Linux only so far.** See [Limitations](#limitations).
+</div>
 
-## What it shows
+## Why this exists
 
-- **Delivered** – frames per second that arrive from the source.
-- **New** – frames per second that really contain new content (repeated frames are detected and not counted). If this cannot be told reliably, the dock shows a range or a question mark instead of a guessed number.
-- **Target** – the frame rate you want (default: the output rate of OBS). A traffic light shows how far you are below it.
-- **Frame strip** – the last second, one bar per tick: tall = new, short = repeat, outline = gap.
-- **History** – the last 30 seconds with the target as a dashed line.
-- **Drop alert** – the dock frame changes color and a message with the time stays until dismissed.
-- **Hint (as a guess)** – e.g. "exposure time too long". On Linux with V4L2 cameras the plugin also reads (read-only) whether focus, exposure and white balance are manual or automatic, and the manual exposure time, and compares it with the frame time of your target.
-- **On/off button** – turns the measurement off completely if you ever have problems. The filter then returns every frame untouched.
-- **CSV recording** – one file per frame and one per second for later analysis.
+Your OBS says **60 FPS**. Your stream still looks choppy. What happened?
+
+Many cameras quietly drop to **40 or even 30 frames per second** when the light gets dim – the exposure time grows longer than one frame, so the camera simply skips pictures. OBS keeps showing the *output* rate (60), and nothing tells you that the camera feeds it fewer pictures. Other sources do the opposite: they **repeat** the last picture to fill the rate, so "60 FPS" can hide only 30 real ones.
+
+**Camera FPS Meter** looks at every frame that arrives and tells you the truth:
+
+<div align="center">
+<img src="docs/images/delivered-vs-new.svg" width="720" alt="Three examples: a healthy camera, a source that repeats frames, a camera that drops frames">
+</div>
+
+- **Delivered** – how many frames per second arrive from the source.
+- **New** – how many of them contain a *new* picture. Repeated frames are recognized and not counted.
+
+## What you see in the dock
+
+<table>
+<tr>
+<td width="330"><img src="docs/images/dock-automation-en.png" width="320" alt="The Camera FPS Meter dock"></td>
+<td valign="top">
+
+1. **Traffic light and status** – green (≥ 95 % of your target), yellow (≥ 75 %), red below. A short hold time stops flickering at the borders.
+2. **Big number** – new frames per second. If the plugin cannot tell repeats from new frames reliably (e.g. a perfectly still picture), it shows a **range or a "?"** instead of guessing.
+3. **Target / Delivered / New** – the target defaults to the OBS output rate. Pick another one or press *Use current value as target*.
+4. **Frame strip** – the last second, one bar per tick: tall = new, short = repeat, outline = gap.
+5. **History** – the last 30 seconds, the target as a dashed line.
+6. **Hint** – phrased as a *guess*, never as a fact. It also tells you when everything is fine.
+7. **Camera automation** – whether focus, exposure and white balance are manual or automatic (Linux, V4L2 cameras).
+8. **Controls** – target rate, take over the measured value, **turn the measurement off completely**, start a CSV recording.
+
+</td>
+</tr>
+</table>
+
+The dock follows the OBS theme – dark and light:
+
+<div align="center"><img src="docs/images/dock-ok-light-en.png" width="240" alt="The dock in a light theme"></div>
+
+### Drop alerts
+
+When the rate falls from "fine" to "below target", the whole dock frame changes color and a message with the time stays until you dismiss it – so you notice even if you were not looking.
+
+### Exposure: the usual suspect
+
+A camera cannot expose a frame longer than the time between two frames. At 60 FPS that is **1000 ÷ 60 = 16.7 ms**. If the exposure time (manual, or chosen by the camera's automatic mode in low light) is longer, the camera drops to 40 FPS or less.
+
+On Linux with V4L2 cameras the plugin reads the exposure time (read-only) and compares it with your target:
+
+| What the plugin finds | What it tells you |
+|---|---|
+| Manual exposure **longer** than one frame | "Exposure time too long: 23.8 ms, at most 16.7 ms allowed" |
+| Manual exposure fits, but the rate is low | "Exposure time is not the cause" – look at image processing, USB, the target |
+| Exposure on **automatic** and the rate is low | A guess: the camera lengthens the exposure itself in the dark – set it to manual |
+| Cannot be read (other platforms, PipeWire …) | The general guess "exposure too long" |
+
+### A real example
+
+Measured with a 1080p60 USB webcam. Focus, exposure mode and white balance were on manual; only the exposure time was changed:
+
+| Exposure time | New frames per second |
+|---|---|
+| 23.8 ms | **42** |
+| 14.9 ms | **59.4** (average over 58 s) |
+
+The plugin's own hint said "about 24 ms" – before we looked at the setting.
 
 ## Install (Linux, OBS 33)
 
-1. Build (see below) or take a release file.
+1. Build the plugin (see [Build](#build)) – or take a release file once there is one.
 2. Run `tools/install-user.sh`. It copies the plugin to  
    `~/.local/share/obs-studio/plugins/camera-fps-meter/camera-fps-meter.so` (+ `data/locale`).
 3. Restart OBS.
 4. Right-click your camera source → **Filters** → **Audio/Video Filters** → **Camera FPS Meter**.
-5. Open the dock via the **Docks** menu → *Camera FPS Meter*.
+5. Open the dock from the **Docks** menu → *Camera FPS Meter*.
 
-The old location `~/.config/obs-studio/plugins/<name>/bin/64bit` is marked *legacy* by OBS 33 and should not be used.
+> The old location `~/.config/obs-studio/plugins/<name>/bin/64bit` is marked *legacy* in OBS 33 and will stop working in a later version. Use the path above.
 
 ## Build
 
-Requirements: OBS Studio 33 development files (`libobs`, `obs-frontend-api`), Qt 6 (Widgets), CMake ≥ 3.28, a C++17 compiler, SIMDe (`libsimde-dev`).
+Requirements: OBS Studio 33 development files (`libobs`, `obs-frontend-api`), Qt 6 (Widgets), CMake ≥ 3.28, a C++17 compiler and SIMDe (`libsimde-dev` on Debian/Ubuntu).
 
 ```sh
 cmake --preset ubuntu-x86_64
@@ -42,23 +112,55 @@ ctest --test-dir build_x86_64        # automatic tests (doctest)
 tools/install-user.sh
 ```
 
-## How it measures
+## How it works
 
-The filter looks at every frame that arrives (arrival time from `os_gettime_ns`, because source timestamps are not reliable on all cameras) and compares a small brightness grid (96×54 points) with the previous frame. The measuring core is plain C++ without OBS dependencies and has automatic tests. Frames whose content differs too little are classed as repeats; the threshold is derived from the data of the running camera (no fixed value). The filter never changes the video.
+<div align="center">
+<img src="docs/images/how-it-works.svg" width="720" alt="Pipeline: camera, OBS source, Camera FPS Meter filter, measuring core, dock / CSV / log">
+</div>
 
-`tools/gegenprobe.py` is an independent counter-test: it plays test videos with known truth (60 new, 30 repeated into 60, 24 into 60, noise, still image …) in a separate OBS instance and compares the plugin's numbers.
+- The filter sits on the camera source and compares a small **brightness grid (96 × 54 points)** of every frame with the previous one. It never changes the video.
+- Frames that differ too little count as **repeats**. The threshold is not a fixed number: it is learned from the running camera (noise differs a lot between cameras), and if the data does not separate cleanly the plugin says **unsure**.
+- **Arrival time** (not the source timestamp) is the time base, because timestamps are not reliable on every camera.
+- The measuring core is plain C++ without any OBS dependency and has automatic tests, including real recordings.
+- Cost: about **10 µs per frame** inside OBS (roughly 0.06 % of one CPU core at 60 FPS). The camera automation readout runs in a background thread, every 15 seconds.
+
+### Is it accurate?
+
+`tools/gegenprobe.py` is an independent counter-test. It plays videos with **known truth** in a separate OBS instance and compares:
+
+| Test source (delivered / new) | Plugin says | Verdict |
+|---|---|---|
+| 60 / 60 | 60.0 / 60.0 | ✅ |
+| 60 / 30 (30 fps repeated into 60) | 60.0 / 30.0 | ✅ |
+| 60 / 24 (24 fps repeated into 60) | 60.0 / 24.0 | ✅ |
+| 60 / 30 with noise on every frame | 60.0 / 30.0 | ✅ |
+| 40 / 40 | 40.0 / 40.0 | ✅ |
+| 60 / 60 but a nearly still picture | "unsure", range 0–60 (contains the truth) | ✅ honest |
+
+These are file sources. Capture cards, mirrorless cameras, H.264/HEVC and PipeWire cameras are **not tested yet**.
+
+## FAQ
+
+**Does it change my video or add delay?** No. The filter only reads a few thousand pixels and returns the frame unchanged. With the *Turn measurement off* button (or the filter setting) it does nothing at all.
+
+**Which sources work?** Sources that deliver frames asynchronously: cameras and capture cards. Not game capture or display capture.
+
+**Why "unsure" instead of a number?** If a picture hardly changes, there is no way to tell a repeated frame from a new one. A made-up number would be worse than none.
+
+**Does it work with OBS in German?** Yes. The dock is available in English and German and follows the OBS language.
+
+**Where is my data?** Nowhere. Everything stays on your computer. CSV recordings are written only when you press *Start recording* (to `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`).
 
 ## Limitations
 
-- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG 1080p60). Windows is planned for 1.0 and **has not been built or tested yet**. macOS is untested.
-- The camera automation/exposure readout works only for V4L2 cameras (Linux). Elsewhere the dock shows the general hint only.
-- Not yet tested: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
-- The filter works on sources that deliver frames asynchronously (cameras, capture cards), not on game or display capture.
+- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows is planned for 1.0 and has not been built or tested yet.** macOS is untested.
+- Reading focus/exposure/white balance works only for V4L2 cameras (Linux). Elsewhere the dock shows the general hint only.
+- Not tested yet: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
 
-## Languages
+## Help wanted
 
-The dock follows the OBS language (German and English, English as fallback).
+The most valuable thing you can do: **try it with your own hardware** and open an issue with what you see – especially capture cards (Elgato and others), mirrorless cameras with clean HDMI, and Windows. A CSV recording from the dock and the dock screenshot are perfect bug reports.
 
 ## License
 
-GPL-2.0-or-later, see [LICENSE](LICENSE). Started from the [OBS plugin template](https://github.com/obsproject/obs-plugintemplate).
+GPL-2.0-or-later, see [LICENSE](LICENSE). Started from the [OBS plugin template](https://github.com/obsproject/obs-plugintemplate). The test framework [doctest](https://github.com/doctest/doctest) is included under the MIT license (`tests/third_party`).

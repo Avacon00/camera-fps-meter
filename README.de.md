@@ -1,39 +1,109 @@
+<div align="center">
+
 # Camera FPS Meter
+
+**Sieh live in OBS, wie viele Bilder deine Kamera *wirklich* liefert.**
+
+[![Lizenz: GPL-2.0-or-later](https://img.shields.io/badge/Lizenz-GPL--2.0--or--later-blue.svg)](LICENSE)
+![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
+![Linux](https://img.shields.io/badge/Linux-getestet-2ea44f)
+![Windows](https://img.shields.io/badge/Windows-geplant-lightgrey)
+![Stand](https://img.shields.io/badge/Stand-fr%C3%BChe%200.1.0-orange)
 
 [English](README.md) · **Deutsch**
 
-Ein OBS-Studio-Plugin, das zeigt, wie viele Bilder deine Kamera **wirklich** liefert und wie viele davon **neuen** Bildinhalt haben.
+<table>
+<tr>
+<td align="center"><img src="docs/images/dock-ok-de.png" width="300" alt="Dock mit flüssigen 60 FPS"><br><sub>Flüssig: 60 neue Bilder pro Sekunde</sub></td>
+<td align="center"><img src="docs/images/dock-drop-de.png" width="300" alt="Dock mit Einbruch auf 41 FPS und Meldung"><br><sub>Einbruch: OBS sagt 60, die Kamera liefert 41</sub></td>
+</tr>
+</table>
 
-Kameras fallen bei wenig Licht oder langer Belichtung oft auf 40 oder 30 Bilder pro Sekunde, während OBS weiter „60 FPS“ anzeigt. Das Plugin macht das live in OBS sichtbar.
+<sub>Beide Bilder zeigen das echte Dock, gerendert mit Aufzeichnungen einer 1080p60-USB-Webcam.</sub>
 
-> **Stand: frühe Version 0.1.0, bisher nur Linux.** Siehe [Einschränkungen](#einschränkungen).
+</div>
 
-## Was es zeigt
+## Wozu das Ganze?
 
-- **Geliefert** – Bilder pro Sekunde, die von der Quelle ankommen.
-- **Neu** – Bilder pro Sekunde mit wirklich neuem Inhalt (wiederholte Bilder werden erkannt und nicht gezählt). Lässt sich das nicht sicher bestimmen, steht im Dock eine Spanne oder ein Fragezeichen statt einer geratenen Zahl.
-- **Soll** – die gewünschte Bildrate (Standard: Ausgaberate von OBS). Eine Ampel zeigt, wie weit du darunter liegst.
-- **Frame-Streifen** – die letzte Sekunde, ein Strich pro Takt: hoch = neu, kurz = Wiederholung, Umriss = Lücke.
-- **Verlauf** – die letzten 30 Sekunden mit dem Soll als gestrichelter Linie.
-- **Einbruch-Meldung** – der Rahmen des Docks färbt sich ein, und eine Meldung mit Uhrzeit bleibt stehen, bis du sie wegklickst.
-- **Hinweis (als Vermutung)** – z. B. „Belichtungszeit zu lang“. Unter Linux mit V4L2-Kameras liest das Plugin außerdem (nur lesen), ob Fokus, Belichtung und Weißabgleich auf manuell oder Automatik stehen, und die manuelle Belichtungszeit, und vergleicht sie mit dem Takt deines Soll.
-- **Ein/Aus-Knopf** – schaltet die Messung komplett ab, falls es mal Probleme gibt. Der Filter gibt dann jedes Bild unverändert zurück.
-- **CSV-Aufzeichnung** – je eine Datei pro Bild und pro Sekunde zur späteren Auswertung.
+OBS zeigt **60 FPS**. Dein Stream ruckelt trotzdem. Was ist da los?
+
+Viele Kameras fallen bei wenig Licht still auf **40 oder sogar 30 Bilder pro Sekunde**: Die Belichtungszeit wird länger als ein Bild, also lässt die Kamera Bilder aus. OBS zeigt weiter die *Ausgaberate* (60), und nichts sagt dir, dass die Kamera weniger Bilder liefert. Andere Quellen machen das Gegenteil: Sie **wiederholen** das letzte Bild, um die Rate aufzufüllen. Dann stecken hinter „60 FPS“ nur 30 echte.
+
+**Camera FPS Meter** schaut sich jedes ankommende Bild an und sagt dir die Wahrheit:
+
+<div align="center">
+<img src="docs/images/delivered-vs-new.de.svg" width="720" alt="Drei Beispiele: gesunde Kamera, Quelle wiederholt Bilder, Kamera lässt Bilder weg">
+</div>
+
+- **Geliefert** – wie viele Bilder pro Sekunde von der Quelle ankommen.
+- **Neu** – wie viele davon ein *neues* Bild enthalten. Wiederholte Bilder werden erkannt und nicht gezählt.
+
+## Was du im Dock siehst
+
+<table>
+<tr>
+<td width="330"><img src="docs/images/dock-automation-de.png" width="320" alt="Das Camera-FPS-Meter-Dock"></td>
+<td valign="top">
+
+1. **Ampel und Status** – grün (≥ 95 % vom Soll), gelb (≥ 75 %), darunter rot. Eine kurze Haltezeit verhindert Flackern an den Grenzen.
+2. **Große Zahl** – neue Bilder pro Sekunde. Kann das Plugin Wiederholungen und neue Bilder nicht sicher trennen (z. B. bei einem völlig ruhigen Bild), zeigt es eine **Spanne oder ein „?“** statt zu raten.
+3. **Soll / Geliefert / Neu** – das Soll ist standardmäßig die Ausgaberate von OBS. Wähle ein anderes oder drücke *Aktuellen Wert als Soll übernehmen*.
+4. **Frame-Streifen** – die letzte Sekunde, ein Strich pro Takt: hoch = neu, kurz = Wiederholung, Umriss = Lücke.
+5. **Verlauf** – die letzten 30 Sekunden, das Soll als gestrichelte Linie.
+6. **Hinweis** – als *Vermutung* formuliert, nie als Tatsache. Er sagt auch, wenn alles in Ordnung ist.
+7. **Kamera-Automatik** – ob Fokus, Belichtung und Weißabgleich manuell oder auf Automatik stehen (Linux, V4L2-Kameras).
+8. **Bedienung** – Soll-Bildrate, gemessenen Wert übernehmen, **Messung komplett ausschalten**, CSV-Aufzeichnung starten.
+
+</td>
+</tr>
+</table>
+
+Das Dock folgt dem OBS-Theme – dunkel und hell:
+
+<div align="center"><img src="docs/images/dock-ok-light-en.png" width="240" alt="Das Dock in einem hellen Theme (englische Beschriftung)"></div>
+
+### Einbruch-Meldung
+
+Fällt die Rate von „in Ordnung“ auf „unter dem Soll“, färbt sich der ganze Rahmen des Docks ein, und eine Meldung mit Uhrzeit bleibt stehen, bis du sie wegklickst. So merkst du es auch, wenn du gerade nicht hingeschaut hast.
+
+### Belichtung: der übliche Verdächtige
+
+Eine Kamera kann ein Bild nicht länger belichten, als zwischen zwei Bildern Zeit ist. Bei 60 FPS sind das **1000 ÷ 60 = 16,7 ms**. Ist die Belichtungszeit länger (manuell eingestellt oder bei wenig Licht von der Kamera-Automatik gewählt), fällt die Kamera auf 40 FPS oder weniger.
+
+Unter Linux mit V4L2-Kameras liest das Plugin die Belichtungszeit (nur lesen) und vergleicht sie mit deinem Soll:
+
+| Was das Plugin findet | Was es dir sagt |
+|---|---|
+| Manuelle Belichtung **länger** als ein Bild | „Belichtungszeit zu lang: 23,8 ms, erlaubt sind höchstens 16,7 ms“ |
+| Manuelle Belichtung passt, Rate ist trotzdem niedrig | „Belichtungszeit ist nicht der Grund“ – schau auf Bildverarbeitung, USB, das Soll |
+| Belichtung auf **Automatik** und Rate niedrig | Eine Vermutung: Die Kamera verlängert die Belichtung im Dunkeln selbst – stell sie auf manuell |
+| Nicht lesbar (andere Systeme, PipeWire …) | Die allgemeine Vermutung „Belichtung zu lang“ |
+
+### Ein echtes Beispiel
+
+Gemessen mit einer 1080p60-USB-Webcam. Fokus, Belichtungsmodus und Weißabgleich standen auf manuell; geändert wurde nur die Belichtungszeit:
+
+| Belichtungszeit | Neue Bilder pro Sekunde |
+|---|---|
+| 23,8 ms | **42** |
+| 14,9 ms | **59,4** (Mittel über 58 s) |
+
+Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung angesehen hatten.
 
 ## Installation (Linux, OBS 33)
 
-1. Bauen (siehe unten) oder eine Release-Datei nehmen.
+1. Plugin bauen (siehe [Bauen](#bauen)) – oder eine Release-Datei nehmen, sobald es eine gibt.
 2. `tools/install-user.sh` ausführen. Es kopiert das Plugin nach  
    `~/.local/share/obs-studio/plugins/camera-fps-meter/camera-fps-meter.so` (+ `data/locale`).
 3. OBS neu starten.
 4. Rechtsklick auf die Kameraquelle → **Filter** → **Audio-/Videofilter** → **Camera FPS Meter**.
 5. Dock über das Menü **Docks** → *Camera FPS Meter* öffnen.
 
-Der alte Ort `~/.config/obs-studio/plugins/<Name>/bin/64bit` gilt in OBS 33 als *Legacy* und sollte nicht mehr benutzt werden.
+> Der alte Ort `~/.config/obs-studio/plugins/<Name>/bin/64bit` gilt in OBS 33 als *Legacy* und funktioniert in einer späteren Version nicht mehr. Nimm den Pfad oben.
 
 ## Bauen
 
-Voraussetzungen: Entwicklungsdateien von OBS Studio 33 (`libobs`, `obs-frontend-api`), Qt 6 (Widgets), CMake ≥ 3.28, ein C++17-Compiler, SIMDe (`libsimde-dev`).
+Voraussetzungen: Entwicklungsdateien von OBS Studio 33 (`libobs`, `obs-frontend-api`), Qt 6 (Widgets), CMake ≥ 3.28, ein C++17-Compiler und SIMDe (`libsimde-dev` unter Debian/Ubuntu).
 
 ```sh
 cmake --preset ubuntu-x86_64
@@ -42,23 +112,55 @@ ctest --test-dir build_x86_64        # automatische Tests (doctest)
 tools/install-user.sh
 ```
 
-## So wird gemessen
+## So funktioniert es
 
-Der Filter betrachtet jedes ankommende Bild (Ankunftszeit über `os_gettime_ns`, weil die Zeitstempel der Quelle nicht bei jeder Kamera verlässlich sind) und vergleicht ein kleines Helligkeitsraster (96×54 Punkte) mit dem vorherigen Bild. Der Messkern ist reines C++ ohne OBS-Abhängigkeit und hat automatische Tests. Bilder mit zu geringem Unterschied gelten als Wiederholung; die Schwelle wird aus den Daten der laufenden Kamera abgeleitet (kein fester Wert). Der Filter verändert das Video nie.
+<div align="center">
+<img src="docs/images/how-it-works.de.svg" width="720" alt="Ablauf: Kamera, OBS-Quelle, Filter Camera FPS Meter, Messkern, Dock / CSV / Log">
+</div>
 
-`tools/gegenprobe.py` ist eine unabhängige Gegenprobe: Sie spielt Testvideos mit bekannter Wahrheit ab (60 neue, 30 auf 60 wiederholt, 24 auf 60, Rauschen, Standbild …) in einer getrennten OBS-Instanz und vergleicht die Zahlen des Plugins.
+- Der Filter sitzt auf der Kameraquelle und vergleicht ein kleines **Helligkeitsraster (96 × 54 Punkte)** jedes Bildes mit dem vorigen. Er verändert das Video nie.
+- Bilder mit zu geringem Unterschied zählen als **Wiederholung**. Die Schwelle ist keine feste Zahl: Sie wird aus den Daten der laufenden Kamera gelernt (das Rauschen ist von Kamera zu Kamera sehr verschieden). Trennen die Daten nicht sauber, sagt das Plugin **unsicher**.
+- Zeitbasis ist die **Ankunftszeit** (nicht der Zeitstempel der Quelle), weil Zeitstempel nicht bei jeder Kamera verlässlich sind.
+- Der Messkern ist reines C++ ohne OBS-Abhängigkeit und hat automatische Tests, auch mit echten Aufnahmen.
+- Kosten: etwa **10 µs pro Bild** in OBS (grob 0,06 % eines CPU-Kerns bei 60 FPS). Das Auslesen der Kamera-Automatik läuft in einem Hintergrund-Thread, alle 15 Sekunden.
+
+### Stimmen die Zahlen?
+
+`tools/gegenprobe.py` ist eine unabhängige Gegenprobe. Sie spielt Videos mit **bekannter Wahrheit** in einer getrennten OBS-Instanz ab und vergleicht:
+
+| Testquelle (geliefert / neu) | Das Plugin sagt | Urteil |
+|---|---|---|
+| 60 / 60 | 60,0 / 60,0 | ✅ |
+| 60 / 30 (30 FPS auf 60 wiederholt) | 60,0 / 30,0 | ✅ |
+| 60 / 24 (24 FPS auf 60 wiederholt) | 60,0 / 24,0 | ✅ |
+| 60 / 30 mit Rauschen in jedem Bild | 60,0 / 30,0 | ✅ |
+| 40 / 40 | 40,0 / 40,0 | ✅ |
+| 60 / 60, aber fast stehendes Bild | „unsicher“, Spanne 0–60 (enthält die Wahrheit) | ✅ ehrlich |
+
+Das sind Dateiquellen. Capture Cards, spiegellose Kameras, H.264/HEVC und PipeWire-Kameras sind **noch nicht getestet**.
+
+## FAQ
+
+**Verändert es mein Video oder bringt Verzögerung?** Nein. Der Filter liest nur einige tausend Pixel und gibt das Bild unverändert zurück. Mit dem Knopf *Messung ausschalten* (oder der Filtereinstellung) tut er gar nichts mehr.
+
+**Welche Quellen gehen?** Quellen, die Bilder asynchron liefern: Kameras und Capture Cards. Nicht Spiel- oder Bildschirmaufnahme.
+
+**Warum „unsicher“ statt einer Zahl?** Ändert sich das Bild kaum, lässt sich ein wiederholtes Bild nicht von einem neuen unterscheiden. Eine erfundene Zahl wäre schlimmer als keine.
+
+**Geht es mit OBS auf Englisch?** Ja. Das Dock gibt es auf Deutsch und Englisch und folgt der OBS-Sprache.
+
+**Wohin gehen meine Daten?** Nirgendwohin. Alles bleibt auf deinem Rechner. CSV-Aufzeichnungen entstehen nur, wenn du *Aufzeichnung starten* drückst (nach `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`).
 
 ## Einschränkungen
 
-- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG 1080p60). Windows ist für 1.0 geplant und **noch nicht gebaut oder getestet**. macOS ist ungetestet.
-- Das Auslesen von Automatik und Belichtung geht nur bei V4L2-Kameras (Linux). Anderswo zeigt das Dock nur den allgemeinen Hinweis.
+- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows ist für 1.0 geplant und noch nicht gebaut oder getestet.** macOS ist ungetestet.
+- Fokus, Belichtung und Weißabgleich lassen sich nur bei V4L2-Kameras (Linux) auslesen. Anderswo zeigt das Dock nur den allgemeinen Hinweis.
 - Noch nicht getestet: Capture Cards, DSLM über HDMI, H.264/HEVC-Quellen, PipeWire-Kameras, GPU-Bilder.
-- Der Filter arbeitet auf Quellen, die Bilder asynchron liefern (Kameras, Capture Cards), nicht auf Spiel- oder Bildschirmaufnahme.
 
-## Sprachen
+## Mithilfe gesucht
 
-Das Dock folgt der OBS-Sprache (Deutsch und Englisch, Englisch als Rückfall).
+Am meisten hilft: **Probier es mit deiner eigenen Hardware aus** und eröffne ein Issue mit dem, was du siehst – besonders Capture Cards (Elgato und andere), spiegellose Kameras mit sauberem HDMI und Windows. Eine CSV-Aufzeichnung aus dem Dock und ein Screenshot vom Dock sind ein perfekter Fehlerbericht.
 
 ## Lizenz
 
-GPL-2.0-or-later, siehe [LICENSE](LICENSE). Entstanden aus dem [OBS-Plugin-Template](https://github.com/obsproject/obs-plugintemplate).
+GPL-2.0-or-later, siehe [LICENSE](LICENSE). Entstanden aus dem [OBS-Plugin-Template](https://github.com/obsproject/obs-plugintemplate). Das Testgerüst [doctest](https://github.com/doctest/doctest) liegt unter der MIT-Lizenz bei (`tests/third_party`).
