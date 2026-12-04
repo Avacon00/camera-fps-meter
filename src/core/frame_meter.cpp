@@ -50,6 +50,41 @@ void FrameMeter::update_separation()
 	separation_valid_ = true;
 }
 
+std::vector<FrameMeter::Slot> FrameMeter::strip(int64_t now_ns, size_t slots)
+{
+	std::vector<Slot> out(slots, Slot::Gap);
+	if (slots == 0 || frames_.empty())
+		return out;
+	update_separation();
+	const bool have_groups = diff_count_ >= cfg_.min_diffs;
+	const double slot_ns = static_cast<double>(cfg_.window_ns) / static_cast<double>(slots);
+	const int64_t start = now_ns - cfg_.window_ns;
+	for (const Frame &f : frames_) {
+		if (f.t_ns <= start || f.t_ns > now_ns)
+			continue;
+		size_t i = static_cast<size_t>(static_cast<double>(f.t_ns - start) / slot_ns);
+		if (i >= slots)
+			i = slots - 1;
+		Slot kind;
+		if (f.diff < 0.0 || !have_groups) {
+			kind = f.diff == 0.0 ? Slot::Repeat : Slot::New; // unbekannt (kein Vergleich) zählt als neu
+		} else if (separation_.found && !separation_.confident) {
+			kind = Slot::Unknown;
+		} else if (separation_.found) {
+			kind = f.diff > separation_.threshold ? Slot::New : Slot::Repeat;
+		} else if (quiet_) {
+			kind = Slot::Unknown;
+		} else {
+			kind = f.diff > 0.0 ? Slot::New : Slot::Repeat;
+		}
+		// Mehrere Bilder im selben Takt: neu schlägt Wiederholung schlägt unbekannt
+		if (out[i] == Slot::Gap || (kind == Slot::New && out[i] != Slot::New) ||
+		    (kind == Slot::Repeat && out[i] == Slot::Unknown))
+			out[i] = kind;
+	}
+	return out;
+}
+
 Snapshot FrameMeter::snapshot(int64_t now_ns)
 {
 	Snapshot s;

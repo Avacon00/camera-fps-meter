@@ -1,5 +1,7 @@
-// Dock "Camera FPS Meter": zeigt geliefert und neu der gewählten Kamera, dazu die letzten 30 Sekunden.
-// Farben und Maße nach DESIGN.md (ruhig, matt, keine Verläufe, keine Leuchteffekte).
+// Dock "Camera FPS Meter" nach design/Dock.dc.html: Status mit Symbol, neue Bilder pro Sekunde, Soll/Geliefert/Neu,
+// Streifen der letzten Sekunde, Verlauf, Hinweis, Soll-Wahl und Aufzeichnung.
+// Farben und Maße nach DESIGN.md (ruhig, matt, keine Verläufe, keine Leuchteffekte). Akzentfarben nur in Symbolen
+// und Formen, nie als Textfarbe.
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "dock.h"
 
@@ -8,25 +10,31 @@
 #include <util/bmem.h>
 #include <util/platform.h>
 
-#include <string>
-
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <functional>
+#include <mutex>
+#include <string>
 #include <vector>
 
 #include <QApplication>
 #include <QComboBox>
 #include <QFontDatabase>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPushButton>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPushButton>
+#include <QAbstractItemView>
+#include <QStyle>
+#include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 
+#include "assessment.hpp"
 #include "meter_registry.hpp"
 
 namespace {
@@ -34,17 +42,20 @@ namespace {
 constexpr const char *kDockId = "camera-fps-meter-dock";
 constexpr int kTickMs = 250;
 constexpr size_t kHistoryPoints = 120; // 30 Sekunden bei 4 Werten pro Sekunde
+constexpr size_t kStripSlots = 60;
 
 struct Tokens {
-	QColor canvas, surface, subtle, border, text, muted, accent;
+	QColor canvas, surface, subtle, border, text, muted, primary, secondary, info, danger;
 };
 
 Tokens tokens_for(const QWidget *w)
 {
 	const bool dark = w->palette().color(QPalette::Window).lightness() < 128;
 	if (dark)
-		return {"#1A1B1E", "#222428", "#2B2E34", "#343840", "#EAE7E1", "#9A9892", "#8FB39E"};
-	return {"#F7F5F0", "#FDFCF9", "#EFECE4", "#E2DDD3", "#2B2A27", "#6E6A63", "#6B8E7B"};
+		return {"#1A1B1E", "#222428", "#2B2E34", "#343840", "#EAE7E1", "#9A9892",
+			"#8FB39E", "#D9A08B", "#93AECB", "#D68888"};
+	return {"#F7F5F0", "#FDFCF9", "#EFECE4", "#E2DDD3", "#2B2A27", "#6E6A63",
+		"#6B8E7B", "#C98A75", "#7895B2", "#C46D6D"};
 }
 
 QString text(const char *key)
@@ -52,20 +63,50 @@ QString text(const char *key)
 	return QString::fromUtf8(obs_module_text(key));
 }
 
-// Verlauf der gelieferten Bilder pro Sekunde über die letzten 30 Sekunden.
-class SparkWidget : public QWidget {
-public:
-	explicit SparkWidget(QWidget *parent = nullptr) : QWidget(parent)
-	{
-		setMinimumHeight(100);
-		setMaximumHeight(150);
-		setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+QColor level_color(const Tokens &t, cfm::Level l)
+{
+	switch (l) {
+	case cfm::Level::Good:
+		return t.primary;
+	case cfm::Level::Warn:
+		return t.secondary;
+	case cfm::Level::Bad:
+	case cfm::Level::NoSignal:
+		return t.danger;
+	case cfm::Level::Unsure:
+	case cfm::Level::Unknown:
+		break;
 	}
+	return t.muted;
+}
 
-	void set_history(const std::deque<double> &h)
+int auto_target_fps()
+{
+	struct obs_video_info ovi;
+	if (obs_get_video_info(&ovi) && ovi.fps_den > 0)
+		return static_cast<int>(std::lround(static_cast<double>(ovi.fps_num) / ovi.fps_den));
+	return 60;
+}
+
+QFrame *rule(QWidget *parent)
+{
+	auto *f = new QFrame(parent);
+	f->setObjectName("cfmRule");
+	f->setFixedHeight(1);
+	return f;
+}
+
+// Symbol für den Zustand (Formen aus Lucide: Kreis mit Haken, Dreieck, Achteck, Fragezeichen), Strichstärke 1,75.
+class StatusIcon : public QWidget {
+public:
+	explicit StatusIcon(QWidget *parent = nullptr) : QWidget(parent) { setFixedSize(20, 20); }
+
+	void set_level(cfm::Level l)
 	{
-		history_ = h;
-		update();
+		if (l != level_) {
+			level_ = l;
+			update();
+		}
 	}
 
 protected:
@@ -74,56 +115,182 @@ protected:
 		const Tokens t = tokens_for(this);
 		QPainter p(this);
 		p.setRenderHint(QPainter::Antialiasing, true);
+		p.scale(width() / 24.0, height() / 24.0);
+		QPen pen(level_color(t, level_), 1.75);
+		pen.setJoinStyle(Qt::RoundJoin);
+		pen.setCapStyle(Qt::RoundCap);
+		p.setPen(pen);
+		p.setBrush(Qt::NoBrush);
+		switch (level_) {
+		case cfm::Level::Good: {
+			p.drawEllipse(QPointF(12, 12), 10, 10);
+			QPolygonF check;
+			check << QPointF(16, 9) << QPointF(10.5, 14.5) << QPointF(8, 12);
+			p.drawPolyline(check);
+			break;
+		}
+		case cfm::Level::Warn: {
+			QPolygonF tri;
+			tri << QPointF(12, 4) << QPointF(21.7, 18) << QPointF(20, 21) << QPointF(4, 21) << QPointF(2.3, 18);
+			p.drawPolygon(tri);
+			p.drawLine(QPointF(12, 9), QPointF(12, 13));
+			p.drawPoint(QPointF(12, 17));
+			break;
+		}
+		case cfm::Level::Bad:
+		case cfm::Level::NoSignal: {
+			QPolygonF oct;
+			oct << QPointF(8.7, 2) << QPointF(15.3, 2) << QPointF(22, 8.7) << QPointF(22, 15.3) << QPointF(15.3, 22)
+			    << QPointF(8.7, 22) << QPointF(2, 15.3) << QPointF(2, 8.7);
+			p.drawPolygon(oct);
+			p.drawLine(QPointF(12, 8), QPointF(12, 12));
+			p.drawPoint(QPointF(12, 16));
+			break;
+		}
+		case cfm::Level::Unsure:
+		case cfm::Level::Unknown: {
+			p.drawEllipse(QPointF(12, 12), 10, 10);
+			QPainterPath q;
+			q.moveTo(9, 9.5);
+			q.cubicTo(9, 6.5, 15, 6.5, 15, 9.5);
+			q.cubicTo(15, 11.5, 13, 11.5, 12, 13);
+			p.drawPath(q);
+			p.drawPoint(QPointF(12, 17));
+			break;
+		}
+		}
+	}
 
-		QFont small = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-		small.setPixelSize(10);
-		p.setFont(small);
+private:
+	cfm::Level level_ = cfm::Level::Unknown;
+};
 
-		const int left = 26, right = 6, top = 6, bottom = 16;
-		const QRectF area(left, top, width() - left - right, height() - top - bottom);
-		double ymax = 60.0;
+// Streifen der letzten Sekunde, ein Strich pro Takt: hoch = neu, kurz = Wiederholung, Umriss = Lücke.
+class StripWidget : public QWidget {
+public:
+	explicit StripWidget(QWidget *parent = nullptr) : QWidget(parent)
+	{
+		setFixedHeight(30);
+		setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	}
+
+	void set_data(const std::vector<cfm::FrameMeter::Slot> &bars, cfm::Level level)
+	{
+		bars_ = bars;
+		level_ = level;
+		update();
+	}
+
+protected:
+	void paintEvent(QPaintEvent *) override
+	{
+		if (bars_.empty())
+			return;
+		using Slot = cfm::FrameMeter::Slot;
+		const Tokens t = tokens_for(this);
+		QPainter p(this);
+		const QColor accent = level_color(t, level_);
+		const double pitch = (width() - 2.0) / double(bars_.size());
+		const double bar = std::max(1.5, pitch * 0.66);
+		for (size_t i = 0; i < bars_.size(); i++) {
+			const double x = 1.0 + pitch * double(i);
+			switch (bars_[i]) {
+			case Slot::New:
+				p.setPen(Qt::NoPen);
+				p.setBrush(level_ == cfm::Level::Good ? t.primary : t.muted);
+				p.drawRect(QRectF(x, 2, bar, 26));
+				break;
+			case Slot::Repeat:
+				p.setPen(Qt::NoPen);
+				p.setBrush(accent);
+				p.drawRect(QRectF(x, 16, bar, 12));
+				break;
+			case Slot::Gap:
+				p.setPen(QPen(accent, 1));
+				p.setBrush(Qt::NoBrush);
+				p.drawRect(QRectF(x + 0.5, 2.5, bar - 1, 25));
+				break;
+			case Slot::Unknown:
+				p.setPen(Qt::NoPen);
+				p.setBrush(t.border);
+				p.drawRect(QRectF(x, 8, bar, 18));
+				break;
+			}
+		}
+	}
+
+private:
+	std::vector<cfm::FrameMeter::Slot> bars_;
+	cfm::Level level_ = cfm::Level::Unknown;
+};
+
+// Verlauf der letzten 30 Sekunden mit gestrichelter Soll-Linie.
+class HistoryWidget : public QWidget {
+public:
+	explicit HistoryWidget(QWidget *parent = nullptr) : QWidget(parent)
+	{
+		setFixedHeight(74);
+		setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	}
+
+	void set_data(const std::deque<double> &h, int target)
+	{
+		history_ = h;
+		target_ = target;
+		update();
+	}
+
+	double y_max() const
+	{
+		double ymax = std::max(60.0, static_cast<double>(target_));
 		for (double v : history_)
 			ymax = std::max(ymax, v);
-		ymax = std::ceil(ymax / 10.0) * 10.0;
+		return std::ceil(ymax / 10.0) * 10.0;
+	}
 
-		for (double v = 0; v <= ymax + 0.1; v += 20.0) { // Linien und Zahlen bei 0, 20, 40, 60 ...
-			const double y = area.bottom() - area.height() * v / ymax;
-			p.setPen(QPen(t.border, 1));
-			p.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
-			p.setPen(t.muted);
-			p.drawText(QRectF(0, y - 7, left - 4, 14), Qt::AlignRight | Qt::AlignVCenter, QString::number(int(v)));
+protected:
+	void paintEvent(QPaintEvent *) override
+	{
+		const Tokens t = tokens_for(this);
+		QPainter p(this);
+		p.setRenderHint(QPainter::Antialiasing, true);
+		const QRectF area(0, 6, width(), height() - 12);
+		const double ymax = y_max();
+		auto y_of = [&](double v) { return area.bottom() - area.height() * std::min(v, ymax) / ymax; };
+
+		p.setPen(QPen(t.border, 1));
+		p.drawLine(QPointF(area.left(), area.bottom()), QPointF(area.right(), area.bottom()));
+		if (target_ > 0) {
+			QPen dash(t.muted, 1, Qt::CustomDashLine);
+			dash.setDashPattern({4, 4});
+			p.setPen(dash);
+			p.setOpacity(0.6);
+			p.drawLine(QPointF(area.left(), y_of(target_)), QPointF(area.right(), y_of(target_)));
+			p.setOpacity(1.0);
 		}
-		p.setPen(t.muted);
-		p.drawText(QRectF(area.left(), area.bottom() + 2, 60, 12), Qt::AlignLeft | Qt::AlignVCenter, "-30 s");
-		p.drawText(QRectF(area.right() - 60, area.bottom() + 2, 60, 12), Qt::AlignRight | Qt::AlignVCenter, "0");
-
 		if (history_.size() < 2)
 			return;
 		const double step = area.width() / double(kHistoryPoints - 1);
 		const double x0 = area.right() - step * double(history_.size() - 1);
 		QPainterPath path;
 		for (size_t i = 0; i < history_.size(); i++) {
-			const QPointF pt(x0 + step * double(i), area.bottom() - area.height() * history_[i] / ymax);
+			const QPointF pt(x0 + step * double(i), y_of(history_[i]));
 			if (i == 0)
 				path.moveTo(pt);
 			else
 				path.lineTo(pt);
 		}
-		QPen pen(t.accent, 2);
+		QPen pen(t.info, 1.75);
 		pen.setJoinStyle(Qt::RoundJoin);
 		pen.setCapStyle(Qt::RoundCap);
 		p.setPen(pen);
 		p.setBrush(Qt::NoBrush);
 		p.drawPath(path);
-
-		const QPointF last = path.currentPosition();
-		p.setPen(QPen(t.surface, 2));
-		p.setBrush(t.accent);
-		p.drawEllipse(last, 4, 4);
 	}
 
 private:
 	std::deque<double> history_;
+	int target_ = 0;
 };
 
 class CameraFpsDock : public QWidget {
@@ -131,43 +298,120 @@ public:
 	CameraFpsDock() : QWidget(nullptr)
 	{
 		setObjectName("cfmRoot");
-		auto *root = new QVBoxLayout(this);
-		root->setContentsMargins(12, 12, 12, 12);
-		root->setSpacing(10);
+		auto *outer = new QVBoxLayout(this);
+		outer->setContentsMargins(0, 0, 0, 0);
+		auto *scroll = new QScrollArea(this);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		outer->addWidget(scroll);
+		auto *content = new QWidget(scroll);
+		content->setObjectName("cfmContent");
+		scroll->setWidget(content);
 
-		combo_ = new QComboBox(this);
+		auto *root = new QVBoxLayout(content);
+		root->setContentsMargins(14, 14, 14, 14);
+		root->setSpacing(12);
+
+		// Kopf: Quelle und Format
+		combo_ = new QComboBox(content);
+		combo_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+		combo_->setMinimumContentsLength(8);
 		root->addWidget(combo_);
+		auto *head = new QHBoxLayout();
+		title_ = new QLabel(text("DockTitle"), content);
+		title_->setObjectName("cfmTitle");
+		badge_ = new QLabel("", content);
+		badge_->setObjectName("cfmBadge");
+		head->addWidget(title_);
+		head->addStretch(1);
+		head->addWidget(badge_);
+		root->addLayout(head);
 
-		auto *numbers = new QHBoxLayout();
-		numbers->setSpacing(16);
-		numbers->addLayout(make_column(text("Delivered"), delivered_value_, delivered_unit_, 44));
-		numbers->addLayout(make_column(text("New"), new_value_, new_unit_, 44));
-		root->addLayout(numbers);
-
-		status_ = new QLabel(this);
+		// Status
+		auto *status_row = new QHBoxLayout();
+		status_row->setSpacing(10);
+		icon_ = new StatusIcon(content);
+		status_ = new QLabel("", content);
+		status_->setObjectName("cfmStatus");
 		status_->setWordWrap(true);
-		root->addWidget(status_);
+		status_row->addWidget(icon_, 0, Qt::AlignTop);
+		status_row->addWidget(status_, 1);
+		root->addLayout(status_row);
 
-		detail_ = new QLabel(this);
-		detail_->setWordWrap(true);
-		root->addWidget(detail_);
+		// Große Zahl
+		auto *big_row = new QHBoxLayout();
+		big_row->setSpacing(12);
+		big_ = new QLabel("–", content);
+		big_->setObjectName("cfmBig");
+		big_caption_ = new QLabel(text("BigCaption"), content);
+		big_caption_->setProperty("muted", true);
+		big_row->addWidget(big_);
+		big_row->addWidget(big_caption_, 1, Qt::AlignBottom);
+		root->addLayout(big_row);
 
-		history_title_ = new QLabel(text("Last30"), this);
+		// Zahlen
+		root->addWidget(rule(content));
+		target_value_ = add_row(root, content, text("RowTarget"));
+		delivered_value_ = add_row(root, content, text("RowDelivered"));
+		new_value_ = add_row(root, content, text("RowNew"));
+
+		// Streifen
+		root->addWidget(rule(content));
+		strip_title_ = make_muted(text("StripTitle"), content);
+		root->addWidget(strip_title_);
+		strip_ = new StripWidget(content);
+		root->addWidget(strip_);
+		strip_legend_ = make_muted(text("StripLegend"), content);
+		root->addWidget(strip_legend_);
+
+		// Verlauf
+		root->addWidget(rule(content));
+		history_title_ = make_muted(text("Last30"), content);
 		root->addWidget(history_title_);
-		spark_ = new SparkWidget(this);
-		root->addWidget(spark_);
+		history_ = new HistoryWidget(content);
+		root->addWidget(history_);
 
-		record_button_ = new QPushButton(text("RecordStart"), this);
+		// Hinweis
+		root->addWidget(rule(content));
+		hint_title_ = new QLabel("", content);
+		hint_title_->setObjectName("cfmHintTitle");
+		hint_title_->setWordWrap(true);
+		hint_text_ = make_muted("", content);
+		root->addWidget(hint_title_);
+		root->addWidget(hint_text_);
+
+		// Bedienung
+		root->addWidget(rule(content));
+		auto *target_row = new QHBoxLayout();
+		target_row->addWidget(make_muted(text("TargetOption"), content), 1);
+		target_combo_ = new QComboBox(content);
+		target_combo_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+		target_combo_->setMinimumContentsLength(8);
+		target_combo_->addItem(text("TargetAutoShort"), 0);
+		for (int fps : {24, 25, 30, 48, 50, 60, 120})
+			target_combo_->addItem(QString::number(fps), fps);
+		target_row->addWidget(target_combo_);
+		root->addLayout(target_row);
+		QObject::connect(target_combo_, &QComboBox::activated, this, [this](int i) {
+			set_target(target_combo_->itemData(i).toInt());
+		});
+		adopt_button_ = new QPushButton(text("AdoptTarget"), content);
+		adopt_button_->setToolTip(text("AdoptTargetTip"));
+		adopt_button_->setEnabled(false);
+		QObject::connect(adopt_button_, &QPushButton::clicked, this, [this]() { adopt_target(); });
+		root->addWidget(adopt_button_);
+
+		record_button_ = new QPushButton(text("RecordStart"), content);
 		record_button_->setEnabled(false);
 		QObject::connect(record_button_, &QPushButton::clicked, this, [this]() { toggle_recording(); });
 		root->addWidget(record_button_);
-		record_info_ = new QLabel(this);
-		record_info_->setWordWrap(true);
+		record_info_ = make_muted("", content);
 		record_info_->setTextInteractionFlags(Qt::TextSelectableByMouse);
 		root->addWidget(record_info_);
-		root->addStretch(1); // überschüssige Höhe bleibt leer, das Dock wird nicht in die Länge gezogen
+		root->addStretch(1);
 
-		setMinimumWidth(200);
+		setMinimumWidth(220);
 		apply_style();
 		show_empty();
 
@@ -177,58 +421,89 @@ public:
 	}
 
 private:
-	QComboBox *combo_ = nullptr;
-	QLabel *delivered_value_ = nullptr, *delivered_unit_ = nullptr;
-	QLabel *new_value_ = nullptr, *new_unit_ = nullptr;
-	QLabel *status_ = nullptr, *detail_ = nullptr, *history_title_ = nullptr, *record_info_ = nullptr;
-	QPushButton *record_button_ = nullptr;
-	SharedMeterPtr current_;
-	SparkWidget *spark_ = nullptr;
-	std::vector<QLabel *> muted_labels_;
+	QComboBox *combo_ = nullptr, *target_combo_ = nullptr;
+	QLabel *title_ = nullptr, *badge_ = nullptr, *status_ = nullptr, *big_ = nullptr, *big_caption_ = nullptr;
+	QLabel *target_value_ = nullptr, *delivered_value_ = nullptr, *new_value_ = nullptr;
+	QLabel *strip_title_ = nullptr, *strip_legend_ = nullptr, *history_title_ = nullptr;
+	QLabel *hint_title_ = nullptr, *hint_text_ = nullptr, *record_info_ = nullptr;
+	StatusIcon *icon_ = nullptr;
+	StripWidget *strip_ = nullptr;
+	HistoryWidget *history_ = nullptr;
+	QPushButton *record_button_ = nullptr, *adopt_button_ = nullptr;
 
 	std::vector<SharedMeterPtr> meters_;
 	std::string list_signature_;
+	SharedMeterPtr current_;
 	const SharedMeter *selected_ = nullptr;
-	std::deque<double> history_;
+	std::deque<double> history_values_;
+	cfm::LevelHold hold_;
+	double last_new_fps_ = 0.0;
 	bool record_error_ = false;
 
-	QBoxLayout *make_column(const QString &title, QLabel *&value, QLabel *&unit, int px)
+	QLabel *make_muted(const QString &s, QWidget *parent)
 	{
-		auto *col = new QVBoxLayout();
-		col->setSpacing(0);
-		auto *t = new QLabel(title, this);
-		t->setProperty("muted", true);
-		value = new QLabel("–", this);
-		value->setObjectName("cfmBig"); // Größe kommt aus dem Stylesheet, damit das OBS-Theme sie nicht überstimmt
-		(void)px;
-		unit = new QLabel("FPS", this);
-		unit->setProperty("muted", true);
-		col->addWidget(t);
-		col->addWidget(value);
-		col->addWidget(unit);
-		muted_labels_.push_back(t);
-		muted_labels_.push_back(unit);
-		return col;
+		auto *l = new QLabel(s, parent);
+		l->setProperty("muted", true);
+		l->setWordWrap(true);
+		return l;
+	}
+
+	QLabel *add_row(QVBoxLayout *root, QWidget *parent, const QString &label)
+	{
+		auto *row = new QHBoxLayout();
+		auto *l = make_muted(label, parent);
+		auto *v = new QLabel("–", parent);
+		v->setObjectName("cfmMono");
+		row->addWidget(l, 1);
+		row->addWidget(v);
+		root->addLayout(row);
+		return v;
 	}
 
 	void apply_style()
 	{
 		const Tokens t = tokens_for(this);
-		setStyleSheet(QString("#cfmRoot { background: %1; }"
-				      "QLabel { color: %2; background: transparent; }"
-				      "QLabel[muted=\"true\"] { color: %3; }"
-				      "QLabel#cfmBig { font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace; font-size: 40px; font-weight: 600; }"
-				      "QComboBox { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 4px 8px; }"
-				      "QPushButton { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 6px 10px; }"
-				      "QPushButton:disabled { color: %3; }"
-				      "QComboBox QAbstractItemView { background: %1; color: %2; border: 1px solid %5; }")
-				      .arg(t.surface.name(), t.text.name(), t.muted.name(), t.subtle.name(), t.border.name()));
-		for (QLabel *l : {status_, detail_, history_title_, record_info_})
-			l->setProperty("muted", l != status_);
-		for (QLabel *l : {status_, detail_, history_title_, record_info_}) {
+		setStyleSheet(
+			QString("#cfmRoot, #cfmContent { background: %1; }"
+				"QScrollArea { background: %1; }"
+				"QLabel { color: %2; background: transparent; }"
+				"QLabel[muted=\"true\"] { color: %3; font-size: 12px; }"
+				"QLabel#cfmTitle { font-size: 14px; font-weight: 600; }"
+				"QLabel#cfmStatus { font-size: 14px; font-weight: 600; }"
+				"QLabel#cfmHintTitle { font-size: 13px; font-weight: 600; }"
+				"QLabel#cfmBadge { color: %3; background: %4; border: 1px solid %5; border-radius: 10px; padding: 2px 10px; font-size: 12px; font-weight: 500; }"
+				"QLabel#cfmBig { font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace; font-size: 56px; font-weight: 600; }"
+				"QLabel#cfmMono { font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace; font-size: 13px; }"
+				"QFrame#cfmRule { background: %5; border: none; }"
+				"QComboBox { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 4px 8px; }"
+				"QComboBox QAbstractItemView { background: %1; color: %2; border: 1px solid %5; }"
+				"QPushButton { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 500; }"
+				"QPushButton:disabled { color: %3; }")
+				.arg(t.surface.name(), t.text.name(), t.muted.name(), t.subtle.name(), t.border.name()));
+		for (QLabel *l : {big_caption_, strip_title_, strip_legend_, history_title_, hint_text_, record_info_}) {
 			l->style()->unpolish(l);
 			l->style()->polish(l);
 		}
+	}
+
+	void set_target(int fps)
+	{
+		if (!current_)
+			return;
+		std::function<void(int)> persist;
+		{
+			std::lock_guard<std::mutex> g(current_->lock);
+			current_->target_fps = fps;
+			persist = current_->persist_target;
+		}
+		if (persist)
+			persist(fps);
+	}
+
+	void adopt_target()
+	{
+		if (last_new_fps_ > 0.0)
+			set_target(cfm::nearest_standard_fps(last_new_fps_));
 	}
 
 	void toggle_recording()
@@ -253,15 +528,23 @@ private:
 	void show_empty()
 	{
 		current_.reset();
+		hold_.reset();
 		record_button_->setEnabled(false);
 		record_button_->setText(text("RecordStart"));
 		record_info_->setText("");
+		adopt_button_->setEnabled(false);
+		badge_->setVisible(false);
+		icon_->set_level(cfm::Level::Unknown);
+		status_->setText(text("NoFilterTitle"));
+		big_->setText("–");
+		target_value_->setText("–");
 		delivered_value_->setText("–");
 		new_value_->setText("–");
-		status_->setText(text("NoFilter"));
-		detail_->setText("");
-		history_.clear();
-		spark_->set_history(history_);
+		strip_->set_data({}, cfm::Level::Unknown);
+		hint_title_->setText(text("NoFilterTitle"));
+		hint_text_->setText(text("NoFilter"));
+		history_values_.clear();
+		history_->set_data(history_values_, 0);
 	}
 
 	void refresh_combo(const std::vector<SharedMeterPtr> &list)
@@ -309,18 +592,39 @@ private:
 		const SharedMeterPtr &m = meters_[static_cast<size_t>(idx)];
 		if (selected_ != m.get()) {
 			selected_ = m.get();
-			history_.clear();
+			history_values_.clear();
+			hold_.reset();
 		}
-
 		current_ = m;
+
 		cfm::Snapshot s;
+		std::vector<cfm::FrameMeter::Slot> bars;
+		std::string format, rec_path;
+		int target_setting = 0;
 		bool recording = false;
-		std::string rec_path;
+		const int64_t now = static_cast<int64_t>(os_gettime_ns());
 		{
 			std::lock_guard<std::mutex> g(m->lock);
-			s = m->meter.snapshot(static_cast<int64_t>(os_gettime_ns()));
+			s = m->meter.snapshot(now);
+			bars = m->meter.strip(now, kStripSlots);
+			format = m->format;
+			target_setting = m->target_fps;
 			recording = m->recording();
 			rec_path = m->rec.frames_path;
+		}
+		const int target = target_setting > 0 ? target_setting : auto_target_fps();
+		const cfm::Level level = hold_.update(now, cfm::classify(s, target));
+		const cfm::Hint hint = cfm::make_hint(s, target, level);
+		show(s, bars, level, hint, target, format);
+
+		// Bedienung
+		const bool measuring = level == cfm::Level::Good || level == cfm::Level::Warn || level == cfm::Level::Bad;
+		adopt_button_->setEnabled(measuring);
+		last_new_fps_ = measuring ? s.new_fps : 0.0;
+		{
+			const int want = target_combo_->findData(target_setting);
+			if (want >= 0 && target_combo_->currentIndex() != want && !target_combo_->view()->isVisible())
+				target_combo_->setCurrentIndex(want);
 		}
 		record_button_->setEnabled(true);
 		record_button_->setText(text(recording ? "RecordStop" : "RecordStart"));
@@ -330,59 +634,97 @@ private:
 			record_info_->setText(text("RecordFailed"));
 		else
 			record_info_->setText("");
-		show(s);
 	}
 
-	void show(const cfm::Snapshot &s)
+	void show(const cfm::Snapshot &s, const std::vector<cfm::FrameMeter::Slot> &bars, cfm::Level level,
+		  const cfm::Hint &hint, int target, const std::string &format)
 	{
-		const bool no_data = s.signal_lost || (s.warming_up && s.delivered_fps <= 0.0);
-		delivered_value_->setText(no_data ? "–" : QString::number(static_cast<int>(s.delivered_fps + 0.5)));
+		const bool no_data = s.signal_lost || level == cfm::Level::Unknown;
+		badge_->setVisible(!format.empty());
+		badge_->setText(QString::fromStdString(format));
+		icon_->set_level(level);
 
-		QString neu = "–";
-		if (!no_data) {
-			if (s.status == cfm::NewStatus::Unsure || s.status == cfm::NewStatus::Quiet)
-				neu = QString("%1–%2").arg(static_cast<int>(s.new_fps_low + 0.5)).arg(static_cast<int>(s.new_fps_high + 0.5));
-			else
-				neu = QString::number(static_cast<int>(s.new_fps + 0.5));
+		const char *status_key = "StatusMeasuring";
+		switch (level) {
+		case cfm::Level::Good:
+			status_key = "StatusGood";
+			break;
+		case cfm::Level::Warn:
+			status_key = "StatusWarn";
+			break;
+		case cfm::Level::Bad:
+			status_key = "StatusBad";
+			break;
+		case cfm::Level::NoSignal:
+			status_key = "StatusNoSignal";
+			break;
+		case cfm::Level::Unsure:
+			status_key = "StatusUnsure";
+			break;
+		case cfm::Level::Unknown:
+			break;
 		}
+		status_->setText(text(status_key));
+
+		QString neu = "–", big = "–";
+		if (!no_data) {
+			if (level == cfm::Level::Unsure) {
+				neu = QString("%1–%2").arg(std::lround(s.new_fps_low)).arg(std::lround(s.new_fps_high));
+				big = "?";
+			} else {
+				neu = QString::number(std::lround(s.new_fps));
+				big = neu;
+			}
+		}
+		big_->setText(big);
+		target_value_->setText(QString::number(target));
+		delivered_value_->setText(no_data ? "–" : QString::number(std::lround(s.delivered_fps)));
 		new_value_->setText(neu);
 
-		QString status, detail;
-		if (s.signal_lost) {
-			status = text("StatusNoSignal");
-		} else if (s.warming_up) {
-			status = text("StatusCollecting");
-		} else {
-			switch (s.status) {
-			case cfm::NewStatus::Learning:
-				status = text("StatusLearning");
-				break;
-			case cfm::NewStatus::NoRepeats:
-				status = text("StatusNoRepeats");
-				break;
-			case cfm::NewStatus::Separated:
-				status = text("StatusSeparated");
-				break;
-			case cfm::NewStatus::Unsure:
-				status = text("StatusUnsure");
-				break;
-			case cfm::NewStatus::Quiet:
-				status = text("StatusQuiet");
-				break;
-			}
-			detail = text("LongestGap").arg(static_cast<int>(s.max_gap_ms + 0.5));
-		}
-		status_->setText(status);
-		detail_->setText(detail);
+		strip_->set_data(s.signal_lost ? std::vector<cfm::FrameMeter::Slot>() : bars, level);
 
-		// Aufwärmphase: noch kein Wert, also nichts zeichnen. Kein Signal zählt als 0.
+		// Verlauf: neue Bilder; bei unsicherer Messung keine Zahl zeichnen, bei Signalverlust 0
 		if (s.signal_lost)
-			history_.push_back(0.0);
-		else if (!no_data)
-			history_.push_back(s.delivered_fps);
-		while (history_.size() > kHistoryPoints)
-			history_.pop_front();
-		spark_->set_history(history_);
+			history_values_.push_back(0.0);
+		else if (!no_data && level != cfm::Level::Unsure)
+			history_values_.push_back(s.new_fps);
+		while (history_values_.size() > kHistoryPoints)
+			history_values_.pop_front();
+		history_->set_data(history_values_, target);
+		history_title_->setText(text("Last30").arg(static_cast<int>(history_->y_max())));
+
+		QString title, body;
+		switch (hint.kind) {
+		case cfm::HintKind::Measuring:
+			title = text("HintMeasuringTitle");
+			body = text("HintMeasuringText");
+			break;
+		case cfm::HintKind::NoSignal:
+			title = text("HintNoSignalTitle");
+			body = text("HintNoSignalText");
+			break;
+		case cfm::HintKind::AllGood:
+			title = text("HintGoodTitle");
+			body = text("HintGoodText");
+			break;
+		case cfm::HintKind::ExposureTooLong:
+			title = text("HintExposureTitle");
+			body = text("HintExposureText")
+				       .arg(std::lround(hint.a))
+				       .arg(hint.b, 0, 'f', 0)
+				       .arg(1000.0 / std::max(1, target), 0, 'f', 1);
+			break;
+		case cfm::HintKind::RepeatedFrames:
+			title = text("HintRepeatTitle").arg(std::lround(hint.a)).arg(std::lround(hint.b));
+			body = text("HintRepeatText");
+			break;
+		case cfm::HintKind::Unsure:
+			title = text("HintUnsureTitle");
+			body = text("HintUnsureText");
+			break;
+		}
+		hint_title_->setText(title);
+		hint_text_->setText(body);
 	}
 };
 

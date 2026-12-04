@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -28,6 +29,9 @@ struct SharedMeter {
 	std::mutex lock; // schützt alles in dieser Struktur
 	cfm::FrameMeter meter;
 	std::string name; // Name der Quelle, auf der der Filter liegt
+	std::string format; // zuletzt gesehenes Pixelformat, z. B. "I422"
+	int target_fps = 0; // Soll; 0 = automatisch (Ausgaberate von OBS)
+	std::function<void(int)> persist_target; // vom Filter gesetzt: schreibt das Soll in die Filtereinstellungen
 	Recording rec;
 
 	bool recording() const { return rec.frames != nullptr; }

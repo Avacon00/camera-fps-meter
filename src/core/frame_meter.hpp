@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <vector>
 
 #include "separation.hpp"
 
@@ -49,6 +50,10 @@ public:
 	void add_frame(int64_t t_ns, double diff);
 	Snapshot snapshot(int64_t now_ns);
 	size_t stored_frames() const { return frames_.size(); }
+
+	// Streifen der letzten Sekunde: ein Eintrag je Takt (slots Stück, ältester zuerst).
+	enum class Slot : uint8_t { Gap, New, Repeat, Unknown };
+	std::vector<Slot> strip(int64_t now_ns, size_t slots = 60);
 	void reset();
 
 private:

@@ -1,4 +1,4 @@
-add_library(cfm_core STATIC frame_meter.cpp separation.cpp luma_grid.cpp csv_format.cpp)
+add_library(cfm_core STATIC frame_meter.cpp separation.cpp luma_grid.cpp csv_format.cpp assessment.cpp)
 target_include_directories(cfm_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(cfm_core PUBLIC cxx_std_17)
 set_target_properties(cfm_core PROPERTIES POSITION_INDEPENDENT_CODE ON)

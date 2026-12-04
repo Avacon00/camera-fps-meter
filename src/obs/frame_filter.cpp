@@ -6,7 +6,9 @@
 #include <util/platform.h>
 #include <plugin-support.h>
 
+#include <memory>
 #include <mutex>
+#include <string>
 
 #include "frame_meter.hpp"
 #include "luma_grid.hpp"
@@ -16,6 +18,7 @@ namespace {
 
 constexpr const char *kFilterId = "camera_fps_meter_filter";
 constexpr const char *kLogSetting = "log_enabled";
+constexpr const char *kTargetSetting = "target_fps";
 constexpr uint64_t kLogIntervalNs = 1000000000ull;
 
 struct FilterData {
@@ -110,6 +113,7 @@ void filter_update(void *data, obs_data_t *settings)
 	auto *d = static_cast<FilterData *>(data);
 	std::lock_guard<std::mutex> g(d->shared->lock);
 	d->log_enabled = obs_data_get_bool(settings, kLogSetting);
+	d->shared->target_fps = static_cast<int>(obs_data_get_int(settings, kTargetSetting));
 }
 
 void *filter_create(obs_data_t *settings, obs_source_t *source)
@@ -117,6 +121,18 @@ void *filter_create(obs_data_t *settings, obs_source_t *source)
 	auto *d = new FilterData();
 	d->context = source;
 	filter_update(d, settings);
+	// Das Dock ändert das Soll; der Filter speichert es in seinen Einstellungen (bleibt über OBS-Neustarts erhalten).
+	std::shared_ptr<obs_weak_source_t> weak(obs_source_get_weak_source(source), obs_weak_source_release);
+	d->shared->persist_target = [weak](int fps) {
+		obs_source_t *src = obs_weak_source_get_source(weak.get());
+		if (!src)
+			return;
+		obs_data_t *st = obs_source_get_settings(src);
+		obs_data_set_int(st, kTargetSetting, fps);
+		obs_source_update(src, st);
+		obs_data_release(st);
+		obs_source_release(src);
+	};
 	registry_add(d->shared);
 	obs_log(LOG_INFO, "Filter angelegt");
 	return d;
@@ -129,6 +145,7 @@ void filter_destroy(void *data)
 	{
 		std::lock_guard<std::mutex> g(d->shared->lock);
 		d->shared->stop_recording();
+		d->shared->persist_target = nullptr;
 	}
 	delete d;
 	obs_log(LOG_INFO, "Filter entfernt");
@@ -137,11 +154,17 @@ void filter_destroy(void *data)
 void filter_defaults(obs_data_t *settings)
 {
 	obs_data_set_default_bool(settings, kLogSetting, true);
+	obs_data_set_default_int(settings, kTargetSetting, 0);
 }
 
 obs_properties_t *filter_properties(void *)
 {
 	obs_properties_t *props = obs_properties_create();
+	obs_property_t *p = obs_properties_add_list(props, kTargetSetting, obs_module_text("TargetOption"),
+						    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_list_add_int(p, obs_module_text("TargetAuto"), 0);
+	for (int fps : {24, 25, 30, 48, 50, 60, 120})
+		obs_property_list_add_int(p, std::to_string(fps).c_str(), fps);
 	obs_properties_add_bool(props, kLogSetting, obs_module_text("LogOption"));
 	return props;
 }
@@ -176,6 +199,8 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 
 	std::lock_guard<std::mutex> g(d->shared->lock);
 	d->shared->meter.add_frame(static_cast<int64_t>(t0), diff);
+	if (d->shared->format != format_name(frame->format))
+		d->shared->format = format_name(frame->format);
 	if (d->shared->recording())
 		d->shared->record_frame(static_cast<int64_t>(t0), diff, format_name(frame->format), frame->width,
 					frame->height);
