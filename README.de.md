@@ -92,8 +92,8 @@ Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung ang
 
 ## Installation (Linux, OBS 33)
 
-1. Plugin bauen (siehe [Bauen](#bauen)) – oder eine Release-Datei nehmen, sobald es eine gibt.
-2. `tools/install-user.sh` ausführen. Es kopiert das Plugin nach  
+1. `camera-fps-meter-0.1.0-linux-x86_64.tar.gz` vom [neuesten Release](https://github.com/Avacon00/camera-fps-meter/releases/latest) laden (braucht Qt ≥ 6.10, also eine sehr aktuelle Distribution) oder selbst bauen (siehe [Bauen](#bauen)).
+2. Entpacken und `./install.sh` ausführen (aus dem Quelltext: `tools/install-user.sh`). Es kopiert das Plugin nach  
    `~/.local/share/obs-studio/plugins/camera-fps-meter/camera-fps-meter.so` (+ `data/locale`).
 3. OBS neu starten.
 4. Rechtsklick auf die Kameraquelle → **Filter** → **Audio-/Videofilter** → **Camera FPS Meter**.
