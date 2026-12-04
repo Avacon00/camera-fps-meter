@@ -36,7 +36,7 @@ endif()
 
 add_subdirectory(src/core)
 
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.c src/obs/frame_filter.cpp src/obs/meter_registry.cpp src/obs/dock.cpp)
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.c src/obs/frame_filter.cpp src/obs/meter_registry.cpp src/obs/dock.cpp src/obs/camera_controls.cpp)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE cfm_core)
 
 option(BUILD_TESTS "Build the measurement core tests" ON)

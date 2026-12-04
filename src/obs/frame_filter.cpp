@@ -219,6 +219,10 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 		if (obs_source_t *parent = obs_filter_get_parent(d->context)) {
 			const char *n = obs_source_get_name(parent);
 			d->shared->name = n ? n : "";
+			obs_data_t *ps = obs_source_get_settings(parent);
+			const char *dev = ps ? obs_data_get_string(ps, "device_id") : nullptr;
+			d->shared->device = dev ? dev : "";
+			obs_data_release(ps);
 		}
 		const cfm::Snapshot a = d->shared->meter.snapshot(static_cast<int64_t>(t0));
 		if (d->shared->recording())

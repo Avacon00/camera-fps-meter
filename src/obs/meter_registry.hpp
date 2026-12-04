@@ -30,6 +30,7 @@ struct SharedMeter {
 	cfm::FrameMeter meter;
 	std::string name; // Name der Quelle, auf der der Filter liegt
 	std::string format; // zuletzt gesehenes Pixelformat, z. B. "I422"
+	std::string device; // V4L2-Gerät der Quelle (z. B. /dev/video0), leer wenn unbekannt
 	int target_fps = 0; // Soll; 0 = automatisch (Ausgaberate von OBS)
 	std::function<void(int)> persist_target; // vom Filter gesetzt: schreibt das Soll in die Filtereinstellungen
 	Recording rec;

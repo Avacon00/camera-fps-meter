@@ -24,6 +24,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QDateTime>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
@@ -32,9 +33,11 @@
 #include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QBoxLayout>
 #include <QWidget>
 
 #include "assessment.hpp"
+#include "camera_controls.hpp"
 #include "meter_registry.hpp"
 
 namespace {
@@ -301,10 +304,15 @@ public:
 		auto *outer = new QVBoxLayout(this);
 		outer->setContentsMargins(0, 0, 0, 0);
 		auto *scroll = new QScrollArea(this);
-		scroll->setFrameShape(QFrame::NoFrame);
+		scroll_ = scroll;
 		scroll->setWidgetResizable(true);
 		scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-		outer->addWidget(scroll);
+		frame_ = new QFrame(this);
+		frame_->setObjectName("cfmFrame");
+		auto *frame_layout = new QVBoxLayout(frame_);
+		frame_layout->setContentsMargins(3, 3, 3, 3);
+		frame_layout->addWidget(scroll);
+		outer->addWidget(frame_);
 		auto *content = new QWidget(scroll);
 		content->setObjectName("cfmContent");
 		scroll->setWidget(content);
@@ -327,6 +335,24 @@ public:
 		head->addStretch(1);
 		head->addWidget(badge_);
 		root->addLayout(head);
+
+		// Einbruch-Meldung (bleibt stehen, bis sie weggeklickt wird)
+		banner_ = new QFrame(content);
+		banner_->setObjectName("cfmBanner");
+		auto *banner_row = new QHBoxLayout(banner_);
+		banner_row->setContentsMargins(10, 8, 6, 8);
+		banner_text_ = new QLabel("", banner_);
+		banner_text_->setWordWrap(true);
+		banner_text_->setObjectName("cfmBannerText");
+		auto *banner_close = new QPushButton("✕", banner_);
+		banner_close->setObjectName("cfmBannerClose");
+		banner_close->setFixedSize(24, 24);
+		banner_close->setToolTip(text("BannerClose"));
+		QObject::connect(banner_close, &QPushButton::clicked, this, [this]() { banner_->setVisible(false); });
+		banner_row->addWidget(banner_text_, 1);
+		banner_row->addWidget(banner_close, 0, Qt::AlignTop);
+		banner_->setVisible(false);
+		root->addWidget(banner_);
 
 		// Status
 		auto *status_row = new QHBoxLayout();
@@ -381,6 +407,24 @@ public:
 		root->addWidget(hint_title_);
 		root->addWidget(hint_text_);
 
+		// Kamera-Automatik
+		auto_rule_ = rule(content);
+		root->addWidget(auto_rule_);
+		auto_title_ = make_muted(text("AutoTitle"), content);
+		root->addWidget(auto_title_);
+		auto_box_ = new QWidget(content);
+		auto *auto_layout = new QVBoxLayout(auto_box_);
+		auto_layout->setContentsMargins(0, 0, 0, 0);
+		auto_layout->setSpacing(6);
+		auto_focus_ = add_row(auto_layout, auto_box_, text("AutoFocus"));
+		auto_exposure_ = add_row(auto_layout, auto_box_, text("AutoExposure"));
+		auto_wb_ = add_row(auto_layout, auto_box_, text("AutoWhiteBalance"));
+		root->addWidget(auto_box_);
+		auto_hint_ = make_muted(text("AutoHint"), content);
+		root->addWidget(auto_hint_);
+		for (QWidget *w : std::initializer_list<QWidget *>{auto_rule_, auto_title_, auto_box_, auto_hint_})
+			w->setVisible(false);
+
 		// Bedienung
 		root->addWidget(rule(content));
 		auto *target_row = new QHBoxLayout();
@@ -426,6 +470,16 @@ private:
 	QLabel *target_value_ = nullptr, *delivered_value_ = nullptr, *new_value_ = nullptr;
 	QLabel *strip_title_ = nullptr, *strip_legend_ = nullptr, *history_title_ = nullptr;
 	QLabel *hint_title_ = nullptr, *hint_text_ = nullptr, *record_info_ = nullptr;
+	QScrollArea *scroll_ = nullptr;
+	QFrame *frame_ = nullptr;
+	QFrame *banner_ = nullptr, *auto_rule_ = nullptr;
+	QLabel *banner_text_ = nullptr, *auto_title_ = nullptr, *auto_focus_ = nullptr, *auto_exposure_ = nullptr,
+	       *auto_wb_ = nullptr, *auto_hint_ = nullptr;
+	QWidget *auto_box_ = nullptr;
+	CameraControls controls_;
+	int controls_tick_ = 0;
+	cfm::Level shown_level_ = cfm::Level::Unknown;
+	const SharedMeter *last_device_owner_ = nullptr;
 	StatusIcon *icon_ = nullptr;
 	StripWidget *strip_ = nullptr;
 	HistoryWidget *history_ = nullptr;
@@ -448,7 +502,7 @@ private:
 		return l;
 	}
 
-	QLabel *add_row(QVBoxLayout *root, QWidget *parent, const QString &label)
+	QLabel *add_row(QBoxLayout *root, QWidget *parent, const QString &label)
 	{
 		auto *row = new QHBoxLayout();
 		auto *l = make_muted(label, parent);
@@ -465,7 +519,12 @@ private:
 		const Tokens t = tokens_for(this);
 		setStyleSheet(
 			QString("#cfmRoot, #cfmContent { background: %1; }"
-				"QScrollArea { background: %1; }"
+				"QScrollArea { background: %1; border: none; }"
+				"QFrame#cfmFrame { border: 3px solid transparent; }"
+				"QFrame#cfmFrame[alert=\"warn\"] { border: 3px solid %6; }"
+				"QFrame#cfmFrame[alert=\"bad\"] { border: 3px solid %7; }"
+				"QFrame#cfmBanner { background: %4; border: 1px solid %7; border-radius: 6px; }"
+				"QPushButton#cfmBannerClose { background: transparent; border: none; padding: 0; color: %3; }"
 				"QLabel { color: %2; background: transparent; }"
 				"QLabel[muted=\"true\"] { color: %3; font-size: 12px; }"
 				"QLabel#cfmTitle { font-size: 14px; font-weight: 600; }"
@@ -479,7 +538,9 @@ private:
 				"QComboBox QAbstractItemView { background: %1; color: %2; border: 1px solid %5; }"
 				"QPushButton { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 500; }"
 				"QPushButton:disabled { color: %3; }")
-				.arg(t.surface.name(), t.text.name(), t.muted.name(), t.subtle.name(), t.border.name()));
+				.arg(t.surface.name(), t.text.name(), t.muted.name(), t.subtle.name(), t.border.name(),
+			     t.secondary.name())
+				.arg(t.danger.name()));
 		for (QLabel *l : {big_caption_, strip_title_, strip_legend_, history_title_, hint_text_, record_info_}) {
 			l->style()->unpolish(l);
 			l->style()->polish(l);
@@ -534,6 +595,10 @@ private:
 		record_info_->setText("");
 		adopt_button_->setEnabled(false);
 		badge_->setVisible(false);
+		banner_->setVisible(false);
+		shown_level_ = cfm::Level::Unknown;
+		controls_ = CameraControls();
+		show_controls(cfm::Level::Unknown);
 		icon_->set_level(cfm::Level::Unknown);
 		status_->setText(text("NoFilterTitle"));
 		big_->setText("–");
@@ -599,7 +664,7 @@ private:
 
 		cfm::Snapshot s;
 		std::vector<cfm::FrameMeter::Slot> bars;
-		std::string format, rec_path;
+		std::string format, rec_path, device;
 		int target_setting = 0;
 		bool recording = false;
 		const int64_t now = static_cast<int64_t>(os_gettime_ns());
@@ -611,11 +676,18 @@ private:
 			target_setting = m->target_fps;
 			recording = m->recording();
 			rec_path = m->rec.frames_path;
+			device = m->device;
 		}
 		const int target = target_setting > 0 ? target_setting : auto_target_fps();
 		const cfm::Level level = hold_.update(now, cfm::classify(s, target));
 		const cfm::Hint hint = cfm::make_hint(s, target, level);
 		show(s, bars, level, hint, target, format);
+		update_alert(level, s, target);
+		if (controls_tick_++ % 8 == 0 || selected_ != last_device_owner_) {
+			controls_ = read_camera_controls(device);
+			last_device_owner_ = selected_;
+		}
+		show_controls(level);
 
 		// Bedienung
 		const bool measuring = level == cfm::Level::Good || level == cfm::Level::Warn || level == cfm::Level::Bad;
@@ -634,6 +706,50 @@ private:
 			record_info_->setText(text("RecordFailed"));
 		else
 			record_info_->setText("");
+	}
+
+	// Einbruch: Rahmen einfärben; beim Wechsel von „in Ordnung“ nach „darunter“ eine Meldung, die stehen bleibt.
+	void update_alert(cfm::Level level, const cfm::Snapshot &s, int target)
+	{
+		const bool low = level == cfm::Level::Warn || level == cfm::Level::Bad;
+		const bool was_low = shown_level_ == cfm::Level::Warn || shown_level_ == cfm::Level::Bad;
+		if (low && !was_low && shown_level_ != cfm::Level::Unknown) {
+			banner_text_->setText(text("BannerText")
+						      .arg(QDateTime::currentDateTime().toString("HH:mm:ss"))
+						      .arg(std::lround(s.new_fps))
+						      .arg(target));
+			banner_->setVisible(true);
+		}
+		shown_level_ = level;
+		const char *alert = level == cfm::Level::Bad ? "bad" : level == cfm::Level::Warn ? "warn" : "";
+		if (frame_->property("alert").toString() != alert) {
+			frame_->setProperty("alert", alert);
+			frame_->style()->unpolish(frame_);
+			frame_->style()->polish(frame_);
+		}
+	}
+
+	void show_controls(cfm::Level level)
+	{
+		const bool known = controls_.any_known();
+		const bool low = level == cfm::Level::Warn || level == cfm::Level::Bad;
+		for (QWidget *w : std::initializer_list<QWidget *>{auto_rule_, auto_title_, auto_box_})
+			w->setVisible(known);
+		auto_hint_->setVisible(known && controls_.any_auto() && low);
+		auto name = [](CtrlState c) {
+			switch (c) {
+			case CtrlState::Manual:
+				return text("AutoManual");
+			case CtrlState::Auto:
+				return text("AutoAutomatic");
+			case CtrlState::Unknown:
+				break;
+			}
+			return QString("–");
+		};
+		auto_focus_->setText(name(controls_.focus));
+		auto_exposure_->setText(name(controls_.exposure));
+		auto_wb_->setText(name(controls_.white_balance));
 	}
 
 	void show(const cfm::Snapshot &s, const std::vector<cfm::FrameMeter::Slot> &bars, cfm::Level level,
