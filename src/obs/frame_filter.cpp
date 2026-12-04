@@ -213,8 +213,8 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 									  static_cast<double>(d->measure_frames)
 								: 0.0;
 			obs_log(LOG_INFO,
-				"geliefert %.1f (Zeitstempel der Quelle: %s) | neu %s [%s] | größter Abstand %.0f ms | %s %ux%u | Messzeit %.0f us je Bild%s",
-				a.delivered_fps, stamp_text, neu, status_name(a.status), a.max_gap_ms,
+				"[%s] geliefert %.1f (Zeitstempel der Quelle: %s) | neu %s [%s] | größter Abstand %.0f ms | %s %ux%u | Messzeit %.0f us je Bild%s",
+				d->shared->name.c_str(), a.delivered_fps, stamp_text, neu, status_name(a.status), a.max_gap_ms,
 				format_name(frame->format), frame->width, frame->height, avg_us,
 				a.warming_up ? " | sammelt noch" : "");
 		}
