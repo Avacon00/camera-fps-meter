@@ -17,13 +17,21 @@ set(CPACK_PACKAGE_VERSION "${CMAKE_PROJECT_VERSION}")
 set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CMAKE_C_LIBRARY_ARCHITECTURE}")
 
 set(CPACK_GENERATOR "DEB")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "OBS Studio plugin showing delivered and truly new camera FPS")
+set(
+  CPACK_DEBIAN_PACKAGE_DESCRIPTION
+  "Shows live in an OBS dock how many frames a camera source really delivers\nand how many of them contain a new picture, with traffic light, drop alerts,\nframe strip, 30-second history, exposure hints, and CSV recording."
+)
+set(CPACK_DEBIAN_PACKAGE_SECTION "video")
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${PLUGIN_WEBSITE}")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 # The package installs to <libdir>/obs-modules/plugins, which only OBS 33 and newer search
 # (frontend/plugin-manager/PluginModuleLoader_Linux.cpp). Older OBS versions use obs-plugins, so without this minimum
-# the package would install fine but the plugin would silently never load. The discovered shared library
-# dependencies are appended to this value.
+# the package would install fine but the plugin would silently never load. cpack_deb.cmake runs dpkg-shlibdeps and
+# rewrites Qt 6 dependencies so both t64 (Ubuntu 24.04 / Debian 13) and non-t64 (Ubuntu 26.04) packages satisfy them.
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "obs-studio (>= 33~)")
-set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${PLUGIN_EMAIL}")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${PLUGIN_AUTHOR} <${PLUGIN_EMAIL}>")
+set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_CURRENT_LIST_DIR}/cpack_deb.cmake")
 set(CPACK_SET_DESTDIR ON)
 
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.25.0 OR NOT CMAKE_CROSSCOMPILING)
