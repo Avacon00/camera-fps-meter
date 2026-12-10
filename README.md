@@ -51,7 +51,7 @@ Many cameras quietly drop to **40 or even 30 frames per second** when the light 
 4. **Frame strip** – the last second, one bar per tick: tall = new, short = repeat, outline = gap.
 5. **History** – the last 30 seconds, the target as a dashed line.
 6. **Hint** – phrased as a *guess*, never as a fact. It also tells you when everything is fine.
-7. **Camera automation** – whether focus, exposure and white balance are manual or automatic (Linux, V4L2 cameras).
+7. **Camera automation** – whether focus, exposure and white balance are manual or automatic (Linux: V4L2 cameras; Windows: DirectShow cameras, see [Limitations](#limitations)).
 8. **Controls** – target rate, take over the measured value, **turn the measurement off completely**, start a CSV recording.
 
 </td>
@@ -77,7 +77,9 @@ On Linux with V4L2 cameras the plugin reads the exposure time (read-only) and co
 | Manual exposure **longer** than one frame | "Exposure time too long: 23.8 ms, at most 16.7 ms allowed" |
 | Manual exposure fits, but the rate is low | "Exposure time is not the cause" – look at image processing, USB, the target |
 | Exposure on **automatic** and the rate is low | A guess: the camera lengthens the exposure itself in the dark – set it to manual |
-| Cannot be read (other platforms, PipeWire …) | The general guess "exposure too long" |
+| Cannot be read (macOS, PipeWire, capture cards …) | The general guess "exposure too long" |
+
+On Windows the plugin reads only whether focus, exposure and white balance are on automatic or manual. It does not show the exposure time in milliseconds: DirectShow reports it only in steps of powers of two, which is too coarse to say whether it fits your target. You still get the "exposure is on automatic" hint.
 
 ### A real example
 
@@ -114,7 +116,7 @@ Needs: OBS Studio 33 as a native package (**not Flatpak**), x86_64, Qt ≥ 6.4, 
 
 ### Windows 10/11
 
-> ⚠️ **Untested beta.** The Windows build compiles and passes all automatic tests, but nobody has run it in OBS yet. Please [tell us](https://github.com/Avacon00/camera-fps-meter/issues) whether it works for you.
+> ⚠️ **Untested beta.** The Windows build compiles and passes all automatic tests, but nobody has run it in OBS yet. The new reading of the camera automation (focus, exposure, white balance) has never run against a real camera. Please [tell us](https://github.com/Avacon00/camera-fps-meter/issues) whether it works for you.
 
 Needs: Windows 10 or 11 (64-bit), OBS Studio 33 (64-bit).
 
@@ -248,8 +250,8 @@ These are file sources. Capture cards, mirrorless cameras, H.264/HEVC and PipeWi
 
 ## Limitations
 
-- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows 10/11 is an untested beta: it compiles and passes the automatic tests in CI, but has not been run in OBS yet** (the camera-automation hints are Linux-only for now). macOS is untested and not built in CI.
-- Reading focus/exposure/white balance works only for V4L2 cameras (Linux). Elsewhere the dock shows the general hint only.
+- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows 10/11 is an untested beta: it compiles and passes the automatic tests in CI, but has not been run in OBS yet** (the Windows camera-automation reading has never run against a real camera). macOS is untested and not built in CI.
+- Reading focus/exposure/white balance works for V4L2 cameras (Linux) and DirectShow cameras (Windows, untested on real hardware; the exposure time in ms is Linux-only). Capture cards and cameras without these controls show the general hint only.
 - Not tested yet: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
 
 ## Help wanted

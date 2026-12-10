@@ -274,7 +274,10 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 			const char *n = obs_source_get_name(parent);
 			d->shared->name = n ? n : "";
 			obs_data_t *ps = obs_source_get_settings(parent);
+			// V4L2-Quelle (Linux): device_id, DirectShow-Quelle (Windows): video_device_id
 			const char *dev = ps ? obs_data_get_string(ps, "device_id") : nullptr;
+			if (ps && (!dev || !*dev))
+				dev = obs_data_get_string(ps, "video_device_id");
 			d->shared->device = dev ? dev : "";
 			obs_data_release(ps);
 		}

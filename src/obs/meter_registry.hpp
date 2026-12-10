@@ -29,9 +29,9 @@ struct Recording {
 struct SharedMeter {
 	std::mutex lock; // schützt alles in dieser Struktur
 	cfm::FrameMeter meter;
-	std::string name;                  // Name der Quelle, auf der der Filter liegt
-	std::string format;                // zuletzt gesehenes Pixelformat, z. B. "I422"
-	std::string device;                // V4L2-Gerät der Quelle (z. B. /dev/video0), leer wenn unbekannt
+	std::string name;   // Name der Quelle, auf der der Filter liegt
+	std::string format; // zuletzt gesehenes Pixelformat, z. B. "I422"
+	std::string device; // Gerät der Quelle (Linux: /dev/video0, Windows: video_device_id), leer wenn unbekannt
 	std::atomic<bool> measuring{true}; // false: Filter macht nichts (Notausschalter im Dock)
 	std::function<void(bool)> persist_measuring;
 	int target_fps = 0;                      // Soll; 0 = automatisch (Ausgaberate von OBS)
