@@ -8,7 +8,7 @@
 ![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
 ![Linux](https://img.shields.io/badge/Linux-getestet-2ea44f)
 ![Windows](https://img.shields.io/badge/Windows%2010%2F11-ungetestete%20Beta-yellow)
-![Stand](https://img.shields.io/badge/Stand-Beta%200.1.2--beta1-orange)
+![Stand](https://img.shields.io/badge/Stand-Beta%200.1.3--beta1-orange)
 
 [English](README.md) · **Deutsch**
 
@@ -94,9 +94,9 @@ Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung ang
 
 ## Installation
 
-Fertige Dateien hängen am [Release 0.1.2-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.2-beta1). Du brauchst **OBS Studio 33 oder neuer** (64 Bit; OBS 32 und älter werden nicht unterstützt).
+Fertige Dateien hängen am [Release 0.1.3-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.3-beta1). Du brauchst **OBS Studio 33 oder neuer** (64 Bit; OBS 32 und älter werden nicht unterstützt).
 
-> **Kein Python, kein FFmpeg und keine Hintergrund-Skripte nötig.** Das Plugin ist eine einzige fertige Datei ohne Zusatzballast. Wähle unten dein System – jedem Download-Paket liegt ab dem nächsten Release zusätzlich eine leicht verständliche Offline-Anleitung (`ANLEITUNG-WINDOWS.txt` bzw. `ANLEITUNG-LINUX.txt`, Deutsch & Englisch) bei.
+> **Kein Python, kein FFmpeg und keine Hintergrund-Skripte nötig.** Das Plugin ist eine einzige fertige Datei ohne Zusatzballast. Wähle unten dein System – jedem Download-Paket liegt zusätzlich eine leicht verständliche Offline-Anleitung (`ANLEITUNG-WINDOWS.txt` bzw. `ANLEITUNG-LINUX.txt`, Deutsch & Englisch) bei.
 
 ### 1. Windows 10 / 11
 
@@ -108,10 +108,10 @@ Fertige Dateien hängen am [Release 0.1.2-beta1](https://github.com/Avacon00/cam
 
 **Schritt-für-Schritt-Installation:**
 1. OBS Studio schließen.
-2. `camera-fps-meter-0.1.2-windows-x64.zip` vom Release herunterladen.
+2. `camera-fps-meter-0.1.3-windows-x64.zip` vom Release herunterladen.
 3. **ZIP zuerst komplett entpacken:** Rechtsklick auf die ZIP-Datei im Windows-Explorer → **Alle extrahieren…** → **Extrahieren** *(Skripte nicht direkt in der ungeöffneten ZIP-Vorschau starten)*.
-4. **Mit `install.bat` (im ZIP ab Version 0.1.3):** im entpackten Ordner **`install.bat` doppelt anklicken** und die Nachfrage nach Administratorrechten mit *Ja* bestätigen. Das Skript prüft automatisch, ob OBS geschlossen ist und ob die Visual-C++-Runtime vorhanden ist, und kopiert alles nach `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`.
-   **Manuelle Installation (auch für `0.1.2-beta1`):** oben in die Adresszeile des Windows-Explorers `C:\ProgramData\obs-studio\plugins` eintippen (`C:\ProgramData` ist standardmäßig versteckt) und den Ordner `camera-fps-meter` dort hineinlegen, sodass diese Datei existiert:
+4. **Empfohlen (`install.bat`):** im entpackten Ordner **`install.bat` doppelt anklicken** und die Nachfrage nach Administratorrechten mit *Ja* bestätigen. Das Skript prüft automatisch, ob OBS geschlossen ist und ob die Visual-C++-Runtime vorhanden ist, und kopiert alles nach `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`.
+   **Manuelle Alternative:** oben in die Adresszeile des Windows-Explorers `C:\ProgramData\obs-studio\plugins` eintippen (`C:\ProgramData` ist standardmäßig versteckt) und den Ordner `camera-fps-meter` dort hineinlegen, sodass diese Datei existiert:
    ```
    C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
    ```
@@ -128,11 +128,11 @@ Unter Windows zeigt das Dock Fokus, Belichtung und Weißabgleich (Automatik oder
 - **Kein Flatpak-OBS** aus dem App-Store / Pop!_Shop nutzen: Flatpak sperrt OBS in eine Sandbox ein, die normale Plugins ignoriert. Weitere Runtimes oder Python brauchst du nicht – das normale `obs-studio`-Paket zieht Qt 6 automatisch mit.
 
 **Weg A – Empfohlen (für dein Benutzerkonto, ohne Root/`sudo`):**
-1. `camera-fps-meter-0.1.2-linux-x86_64.tar.xz` vom Release herunterladen.
+1. `camera-fps-meter-0.1.3-linux-x86_64.tar.xz` vom Release herunterladen.
 2. Entpacken und das Installationsskript starten (prüft automatisch auf Flatpak, OBS-Version und Systembibliotheken):
    ```sh
-   tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
-   cd camera-fps-meter-0.1.2-linux-x86_64
+   tar xJf camera-fps-meter-0.1.3-linux-x86_64.tar.xz
+   cd camera-fps-meter-0.1.3-linux-x86_64
    ./install.sh
    ```
    Das kopiert das Plugin nach `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
@@ -143,9 +143,8 @@ Unter Windows zeigt das Dock Fokus, Belichtung und Weißabgleich (Automatik oder
 
 **Weg B – Systemweites `.deb`-Paket:**
 ```sh
-sudo apt install ./camera-fps-meter-*-x86_64-linux-gnu.deb
+sudo apt install ./camera-fps-meter-0.1.3-x86_64-linux-gnu.deb
 ```
-*(Hinweis: In `0.1.2-beta1` verlangt das `.deb` noch die `t64`-Qt-Paketnamen von Ubuntu 24.04 und scheitert unter Ubuntu/Pop!_OS 26.04 – dort bis `0.1.3` Weg A nutzen; auf `main` ist das bereits behoben.)*
 
 ### 3. Arch Linux / CachyOS / Manjaro / EndeavourOS
 
@@ -160,8 +159,8 @@ sudo apt install ./camera-fps-meter-*-x86_64-linux-gnu.deb
 
 **Weg A – Schnellstart mit dem fertigen `.tar.xz` (ohne `sudo`):**
 ```sh
-tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
-cd camera-fps-meter-0.1.2-linux-x86_64
+tar xJf camera-fps-meter-0.1.3-linux-x86_64.tar.xz
+cd camera-fps-meter-0.1.3-linux-x86_64
 ./install.sh
 ```
 Installiert nach `~/.local/share/obs-studio/plugins/camera-fps-meter/` und prüft per `ldd`, ob alle Bibliotheken vorhanden sind.

@@ -1,6 +1,6 @@
 # Maintainer: Avacon00 <96986894+Avacon00@users.noreply.github.com>
 pkgname=camera-fps-meter
-pkgver=0.1.2
+pkgver=0.1.3
 pkgrel=1
 pkgdesc='OBS Studio 33+ plugin showing delivered and truly new camera FPS'
 arch=('x86_64')
@@ -10,7 +10,7 @@ depends=('obs-studio>=33' 'qt6-base' 'glibc' 'gcc-libs')
 makedepends=('cmake>=3.28' 'ninja' 'simde' 'git')
 provides=('obs-camera-fps-meter')
 conflicts=('obs-camera-fps-meter')
-source=("${pkgname}::git+https://github.com/Avacon00/camera-fps-meter.git")
+source=("${pkgname}::git+https://github.com/Avacon00/camera-fps-meter.git#tag=${pkgver}-beta1")
 sha256sums=('SKIP')
 
 build() {
