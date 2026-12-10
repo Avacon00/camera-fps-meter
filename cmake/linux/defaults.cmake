@@ -18,6 +18,11 @@ set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${CPACK_PACKAGE_VERSION}-${CM
 
 set(CPACK_GENERATOR "DEB")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+# The package installs to <libdir>/obs-modules/plugins, which only OBS 33 and newer search
+# (frontend/plugin-manager/PluginModuleLoader_Linux.cpp). Older OBS versions use obs-plugins, so without this minimum
+# the package would install fine but the plugin would silently never load. The discovered shared library
+# dependencies are appended to this value.
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "obs-studio (>= 33~)")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${PLUGIN_EMAIL}")
 set(CPACK_SET_DESTDIR ON)
 
