@@ -132,7 +132,7 @@ Needs: Windows 10 or 11 (64-bit), OBS Studio 33 (64-bit).
 
 **Uninstall:** delete the folder `C:\ProgramData\obs-studio\plugins\camera-fps-meter`.
 
-On Windows the dock does not show the camera automation (focus, exposure, white balance) – that readout is Linux-only for now. Everything else works the same.
+On Windows the dock shows focus, exposure and white balance (automatic or manual) of DirectShow cameras. This readout is new and has never run against a real camera; the exposure time in ms is Linux-only. Everything else works the same.
 
 ### First steps
 
