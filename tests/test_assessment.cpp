@@ -47,9 +47,9 @@ TEST_CASE("Haltezeit: die Farbe wechselt erst nach einer Sekunde, der erste Wert
 {
 	LevelHold h;
 	CHECK(h.update(sec(0), Level::Good) == Level::Good); // sofort
-	CHECK(h.update(sec(1), Level::Bad) == Level::Good);   // Wechsel beginnt
+	CHECK(h.update(sec(1), Level::Bad) == Level::Good);  // Wechsel beginnt
 	CHECK(h.update(sec(1.5), Level::Bad) == Level::Good);
-	CHECK(h.update(sec(2.0), Level::Bad) == Level::Bad);  // eine Sekunde angelegen
+	CHECK(h.update(sec(2.0), Level::Bad) == Level::Bad); // eine Sekunde angelegen
 }
 
 TEST_CASE("Haltezeit: kurzes Flackern ändert nichts")

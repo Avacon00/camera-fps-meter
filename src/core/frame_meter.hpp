@@ -20,11 +20,11 @@ struct MeterConfig {
 };
 
 enum class NewStatus {
-	Learning,   // zu wenige Daten; neu = alle Bilder mit Unterschied > 0
-	NoRepeats,  // keine zweite Gruppe gefunden; nur völlig identische Bilder zählen als Wiederholung
-	Separated,  // Wiederholungen sicher getrennt
-	Unsure,     // zwei Gruppen, aber nicht sicher trennbar: new_fps_low .. new_fps_high
-	Quiet,      // keine Gruppen, Unterschiede nahe am Rauschen (ruhiges Bild?): new_fps_low .. new_fps_high
+	Learning,  // zu wenige Daten; neu = alle Bilder mit Unterschied > 0
+	NoRepeats, // keine zweite Gruppe gefunden; nur völlig identische Bilder zählen als Wiederholung
+	Separated, // Wiederholungen sicher getrennt
+	Unsure,    // zwei Gruppen, aber nicht sicher trennbar: new_fps_low .. new_fps_high
+	Quiet,     // keine Gruppen, Unterschiede nahe am Rauschen (ruhiges Bild?): new_fps_low .. new_fps_high
 };
 
 struct Snapshot {
@@ -32,10 +32,10 @@ struct Snapshot {
 	bool warming_up = true;   // weniger als ein Fenster Daten
 	double delivered_fps = 0; // angekommene Bilder pro Sekunde
 	NewStatus status = NewStatus::Learning;
-	double new_fps = 0;       // Bilder mit neuem Inhalt (bei Unsure/Quiet: Mitte)
+	double new_fps = 0; // Bilder mit neuem Inhalt (bei Unsure/Quiet: Mitte)
 	double new_fps_low = 0;
 	double new_fps_high = 0;
-	double max_gap_ms = 0;    // größter Bildabstand im Fenster (inkl. Zeit seit dem letzten Bild)
+	double max_gap_ms = 0; // größter Bildabstand im Fenster (inkl. Zeit seit dem letzten Bild)
 	int frames_in_window = 0;
 };
 

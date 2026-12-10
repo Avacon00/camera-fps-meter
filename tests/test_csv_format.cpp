@@ -6,7 +6,8 @@ using namespace cfm;
 
 TEST_CASE("Bildzeile: Semikolon, Dezimalpunkt, leere Felder für Unbekanntes")
 {
-	CHECK(frame_csv_row(5, 0.083333, 16.667, 2.5, "I422", 1920, 1080) == "5;0.083333;16.667;2.50000;I422;1920;1080\n");
+	CHECK(frame_csv_row(5, 0.083333, 16.667, 2.5, "I422", 1920, 1080) ==
+	      "5;0.083333;16.667;2.50000;I422;1920;1080\n");
 	CHECK(frame_csv_row(0, 0.0, -1.0, -1.0, "I422", 1920, 1080) == "0;0.000000;;;I422;1920;1080\n");
 }
 

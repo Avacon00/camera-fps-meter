@@ -220,12 +220,18 @@ jobs:
           target: x86_64
           config: ${{ needs.check-event.outputs.config }}
 
+      - name: Run Tests 🧪
+        run: ctest --test-dir build_x86_64 --output-on-failure
+
       - name: Package Plugin 📀
         uses: ./.github/actions/package-plugin
         with:
           target: x86_64
           config: ${{ needs.check-event.outputs.config }}
           package: ${{ fromJSON(needs.check-event.outputs.package) }}
+
+      - name: Create User Install Archive 📦
+        run: tools/package-linux-user.sh build_x86_64 release
 
       - name: Upload Source Tarball 🗜️
         uses: actions/upload-artifact@v4
@@ -237,7 +243,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-${{ matrix.os }}-x86_64-${{ needs.check-event.outputs.commitHash }}
-          path: ${{ github.workspace }}/release/${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-x86_64*.*
+          path: |
+            ${{ github.workspace }}/release/${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-x86_64*.*
+            ${{ github.workspace }}/release/${{ steps.setup.outputs.pluginName }}-${{ steps.setup.outputs.pluginVersion }}-linux-x86_64.tar.xz
 
       - name: Upload debug symbol artifacts 🪲
         uses: actions/upload-artifact@v4
@@ -285,6 +293,11 @@ jobs:
         with:
           target: x64
           config: ${{ needs.check-event.outputs.config }}
+
+      # Windows is not tested on real hardware yet; a failing test is reported but does not block the build.
+      - name: Run Tests 🧪
+        continue-on-error: true
+        run: ctest --test-dir build_x64 -C ${{ needs.check-event.outputs.config }} --output-on-failure
 
       - name: Package Plugin 📀
         uses: ./.github/actions/package-plugin

@@ -25,7 +25,7 @@ constexpr uint64_t kLogIntervalNs = 1000000000ull;
 struct FilterData {
 	obs_source_t *context = nullptr;
 	SharedMeterPtr shared = std::make_shared<SharedMeter>(); // Ankunftszeit (os_gettime_ns); auch vom Dock gelesen
-	cfm::FrameMeter stamp;      // Zeitstempel der Quelle, nur zum Vergleich (geschützt durch shared->lock)
+	cfm::FrameMeter stamp; // Zeitstempel der Quelle, nur zum Vergleich (geschützt durch shared->lock)
 	cfm::LumaGrid prev, cur;
 	bool have_prev = false;
 	enum video_format prev_format = VIDEO_FORMAT_NONE;
@@ -74,33 +74,54 @@ cfm::LumaLayout layout_for(enum video_format f)
 const char *format_name(enum video_format f)
 {
 	switch (f) {
-	case VIDEO_FORMAT_I420: return "I420";
-	case VIDEO_FORMAT_NV12: return "NV12";
-	case VIDEO_FORMAT_YVYU: return "YVYU";
-	case VIDEO_FORMAT_YUY2: return "YUY2";
-	case VIDEO_FORMAT_UYVY: return "UYVY";
-	case VIDEO_FORMAT_RGBA: return "RGBA";
-	case VIDEO_FORMAT_BGRA: return "BGRA";
-	case VIDEO_FORMAT_BGRX: return "BGRX";
-	case VIDEO_FORMAT_Y800: return "Y800";
-	case VIDEO_FORMAT_I444: return "I444";
-	case VIDEO_FORMAT_BGR3: return "BGR3";
-	case VIDEO_FORMAT_I422: return "I422";
-	case VIDEO_FORMAT_I010: return "I010";
-	case VIDEO_FORMAT_P010: return "P010";
-	case VIDEO_FORMAT_I210: return "I210";
-	default: return "other";
+	case VIDEO_FORMAT_I420:
+		return "I420";
+	case VIDEO_FORMAT_NV12:
+		return "NV12";
+	case VIDEO_FORMAT_YVYU:
+		return "YVYU";
+	case VIDEO_FORMAT_YUY2:
+		return "YUY2";
+	case VIDEO_FORMAT_UYVY:
+		return "UYVY";
+	case VIDEO_FORMAT_RGBA:
+		return "RGBA";
+	case VIDEO_FORMAT_BGRA:
+		return "BGRA";
+	case VIDEO_FORMAT_BGRX:
+		return "BGRX";
+	case VIDEO_FORMAT_Y800:
+		return "Y800";
+	case VIDEO_FORMAT_I444:
+		return "I444";
+	case VIDEO_FORMAT_BGR3:
+		return "BGR3";
+	case VIDEO_FORMAT_I422:
+		return "I422";
+	case VIDEO_FORMAT_I010:
+		return "I010";
+	case VIDEO_FORMAT_P010:
+		return "P010";
+	case VIDEO_FORMAT_I210:
+		return "I210";
+	default:
+		return "other";
 	}
 }
 
 const char *status_name(cfm::NewStatus s)
 {
 	switch (s) {
-	case cfm::NewStatus::Learning: return "learning";
-	case cfm::NewStatus::NoRepeats: return "no repeats";
-	case cfm::NewStatus::Separated: return "separated";
-	case cfm::NewStatus::Unsure: return "unsure";
-	case cfm::NewStatus::Quiet: return "unsure (still image)";
+	case cfm::NewStatus::Learning:
+		return "learning";
+	case cfm::NewStatus::NoRepeats:
+		return "no repeats";
+	case cfm::NewStatus::Separated:
+		return "separated";
+	case cfm::NewStatus::Unsure:
+		return "unsure";
+	case cfm::NewStatus::Quiet:
+		return "unsure (still image)";
 	}
 	return "?";
 }
@@ -276,8 +297,8 @@ struct obs_source_frame *filter_video(void *data, struct obs_source_frame *frame
 								: 0.0;
 			obs_log(LOG_INFO,
 				"[%s] delivered %.1f (source timestamp: %s) | new %s [%s] | largest gap %.0f ms | %s %ux%u | measuring time %.0f us per frame%s",
-				d->shared->name.c_str(), a.delivered_fps, stamp_text, neu, status_name(a.status), a.max_gap_ms,
-				format_name(frame->format), frame->width, frame->height, avg_us,
+				d->shared->name.c_str(), a.delivered_fps, stamp_text, neu, status_name(a.status),
+				a.max_gap_ms, format_name(frame->format), frame->width, frame->height, avg_us,
 				a.warming_up ? " | still collecting" : "");
 		}
 		d->measure_ns_total = 0;

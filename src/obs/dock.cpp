@@ -54,10 +54,10 @@ Tokens tokens_for(const QWidget *w)
 {
 	const bool dark = w->palette().color(QPalette::Window).lightness() < 128;
 	if (dark)
-		return {"#1A1B1E", "#222428", "#2B2E34", "#343840", "#EAE7E1", "#9A9892",
-			"#8FB39E", "#D9A08B", "#93AECB", "#D68888"};
-	return {"#F7F5F0", "#FDFCF9", "#EFECE4", "#E2DDD3", "#2B2A27", "#6E6A63",
-		"#6B8E7B", "#C98A75", "#7895B2", "#C46D6D"};
+		return {"#1A1B1E", "#222428", "#2B2E34", "#343840", "#EAE7E1",
+			"#9A9892", "#8FB39E", "#D9A08B", "#93AECB", "#D68888"};
+	return {"#F7F5F0", "#FDFCF9", "#EFECE4", "#E2DDD3", "#2B2A27",
+		"#6E6A63", "#6B8E7B", "#C98A75", "#7895B2", "#C46D6D"};
 }
 
 QString text(const char *key)
@@ -133,7 +133,8 @@ protected:
 		}
 		case cfm::Level::Warn: {
 			QPolygonF tri;
-			tri << QPointF(12, 4) << QPointF(21.7, 18) << QPointF(20, 21) << QPointF(4, 21) << QPointF(2.3, 18);
+			tri << QPointF(12, 4) << QPointF(21.7, 18) << QPointF(20, 21) << QPointF(4, 21)
+			    << QPointF(2.3, 18);
 			p.drawPolygon(tri);
 			p.drawLine(QPointF(12, 9), QPointF(12, 13));
 			p.drawPoint(QPointF(12, 17));
@@ -142,8 +143,8 @@ protected:
 		case cfm::Level::Bad:
 		case cfm::Level::NoSignal: {
 			QPolygonF oct;
-			oct << QPointF(8.7, 2) << QPointF(15.3, 2) << QPointF(22, 8.7) << QPointF(22, 15.3) << QPointF(15.3, 22)
-			    << QPointF(8.7, 22) << QPointF(2, 15.3) << QPointF(2, 8.7);
+			oct << QPointF(8.7, 2) << QPointF(15.3, 2) << QPointF(22, 8.7) << QPointF(22, 15.3)
+			    << QPointF(15.3, 22) << QPointF(8.7, 22) << QPointF(2, 15.3) << QPointF(2, 8.7);
 			p.drawPolygon(oct);
 			p.drawLine(QPointF(12, 8), QPointF(12, 12));
 			p.drawPoint(QPointF(12, 16));
@@ -258,7 +259,9 @@ protected:
 		p.setRenderHint(QPainter::Antialiasing, true);
 		const QRectF area(0, 6, width(), height() - 12);
 		const double ymax = y_max();
-		auto y_of = [&](double v) { return area.bottom() - area.height() * std::min(v, ymax) / ymax; };
+		auto y_of = [&](double v) {
+			return area.bottom() - area.height() * std::min(v, ymax) / ymax;
+		};
 
 		p.setPen(QPen(t.border, 1));
 		p.drawLine(QPointF(area.left(), area.bottom()), QPointF(area.right(), area.bottom()));
@@ -436,9 +439,8 @@ public:
 			target_combo_->addItem(QString::number(fps), fps);
 		target_row->addWidget(target_combo_);
 		root->addLayout(target_row);
-		QObject::connect(target_combo_, &QComboBox::activated, this, [this](int i) {
-			set_target(target_combo_->itemData(i).toInt());
-		});
+		QObject::connect(target_combo_, &QComboBox::activated, this,
+				 [this](int i) { set_target(target_combo_->itemData(i).toInt()); });
 		adopt_button_ = new QPushButton(text("AdoptTarget"), content);
 		adopt_button_->setToolTip(text("AdoptTargetTip"));
 		adopt_button_->setEnabled(false);
@@ -543,9 +545,10 @@ private:
 				"QPushButton { background: %4; color: %2; border: 1px solid %5; border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 500; }"
 				"QPushButton:disabled { color: %3; }")
 				.arg(t.surface.name(), t.text.name(), t.muted.name(), t.subtle.name(), t.border.name(),
-			     t.secondary.name())
+				     t.secondary.name())
 				.arg(t.danger.name()));
-		for (QLabel *l : {big_caption_, strip_title_, strip_legend_, history_title_, hint_text_, record_info_}) {
+		for (QLabel *l :
+		     {big_caption_, strip_title_, strip_legend_, history_title_, hint_text_, record_info_}) {
 			l->style()->unpolish(l);
 			l->style()->polish(l);
 		}
@@ -750,7 +753,8 @@ private:
 		show_controls(level);
 
 		// Bedienung
-		const bool measuring = level == cfm::Level::Good || level == cfm::Level::Warn || level == cfm::Level::Bad;
+		const bool measuring = level == cfm::Level::Good || level == cfm::Level::Warn ||
+				       level == cfm::Level::Bad;
 		adopt_button_->setEnabled(measuring);
 		last_new_fps_ = measuring ? s.new_fps : 0.0;
 		{

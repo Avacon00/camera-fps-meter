@@ -49,7 +49,8 @@ bool sample_grid(const uint8_t *data, size_t linesize, uint32_t width, uint32_t 
 				value = row[x * 2 + 1]; // kleines Ende: oberes Byte
 				break;
 			case LumaLayout::Plane16Lo10: {
-				unsigned v10 = static_cast<unsigned>(row[x * 2]) | (static_cast<unsigned>(row[x * 2 + 1]) << 8);
+				unsigned v10 = static_cast<unsigned>(row[x * 2]) |
+					       (static_cast<unsigned>(row[x * 2 + 1]) << 8);
 				value = static_cast<uint8_t>((v10 >> 2) & 0xFF);
 				break;
 			}

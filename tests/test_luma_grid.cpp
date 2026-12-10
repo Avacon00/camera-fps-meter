@@ -88,6 +88,6 @@ TEST_CASE("unbrauchbare Angaben werden abgelehnt, nichts wird gelesen")
 	LumaGrid g;
 	CHECK_FALSE(sample_grid(nullptr, 100, 1920, 1080, LumaLayout::Plane8, g));
 	CHECK_FALSE(sample_grid(img.data(), 100, 1920, 1080, LumaLayout::Unsupported, g));
-	CHECK_FALSE(sample_grid(img.data(), 100, 50, 50, LumaLayout::Plane8, g));   // Bild kleiner als Raster
+	CHECK_FALSE(sample_grid(img.data(), 100, 50, 50, LumaLayout::Plane8, g));      // Bild kleiner als Raster
 	CHECK_FALSE(sample_grid(img.data(), 1000, 1920, 1080, LumaLayout::Plane8, g)); // Zeile kürzer als Breite
 }

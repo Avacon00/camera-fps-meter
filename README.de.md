@@ -8,7 +8,7 @@
 ![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
 ![Linux](https://img.shields.io/badge/Linux-getestet-2ea44f)
 ![Windows](https://img.shields.io/badge/Windows-geplant-lightgrey)
-![Stand](https://img.shields.io/badge/Stand-fr%C3%BChe%200.1.0-orange)
+![Stand](https://img.shields.io/badge/Stand-Beta%200.1.1--beta1-orange)
 
 [English](README.md) · **Deutsch**
 
@@ -92,8 +92,8 @@ Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung ang
 
 ## Installation (Linux, OBS 33)
 
-1. `camera-fps-meter-0.1.0-linux-x86_64.tar.gz` vom [neuesten Release](https://github.com/Avacon00/camera-fps-meter/releases/latest) laden (braucht OBS 33, Qt ≥ 6.4, glibc ≥ 2.34; Paket-Version, nicht Flatpak) oder selbst bauen (siehe [Bauen](#bauen)).
-2. Entpacken und `./install.sh` ausführen (aus dem Quelltext: `tools/install-user.sh`). Es kopiert das Plugin nach  
+1. `camera-fps-meter-0.1.1-linux-x86_64.tar.xz` vom [Release 0.1.1-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.1-beta1) laden (braucht OBS 33, Qt ≥ 6.4, glibc ≥ 2.34; Paket-Version, nicht Flatpak) oder selbst bauen (siehe [Bauen](#bauen)).
+2. Entpacken (`tar xJf camera-fps-meter-0.1.1-linux-x86_64.tar.xz`) und im Ordner `./install.sh` ausführen (aus dem Quelltext: `tools/install-user.sh`). Es kopiert das Plugin nach  
    `~/.local/share/obs-studio/plugins/camera-fps-meter/camera-fps-meter.so` (+ `data/locale`).
 3. OBS neu starten.
 4. Rechtsklick auf die Kameraquelle → **Filter** → **Audio-/Videofilter** → **Camera FPS Meter**.

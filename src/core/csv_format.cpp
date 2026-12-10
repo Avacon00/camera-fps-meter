@@ -73,8 +73,8 @@ std::string safe_file_part(const std::string &name)
 {
 	std::string out;
 	for (unsigned char c : name) {
-		const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
-				c == '_';
+		const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+				c == '-' || c == '_';
 		out += ok ? static_cast<char>(c) : '_';
 	}
 	return out.empty() ? "camera" : out;

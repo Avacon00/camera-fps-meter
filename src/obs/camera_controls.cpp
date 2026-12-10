@@ -34,7 +34,7 @@ CameraControls read_camera_controls(const std::string &device)
 		r.focus = v ? CtrlState::Auto : CtrlState::Manual;
 	if (get_ctrl(fd, V4L2_CID_EXPOSURE_AUTO, v))
 		r.exposure = (v == V4L2_EXPOSURE_AUTO || v == V4L2_EXPOSURE_APERTURE_PRIORITY) ? CtrlState::Auto
-												 : CtrlState::Manual;
+											       : CtrlState::Manual;
 	if (r.exposure == CtrlState::Manual && get_ctrl(fd, V4L2_CID_EXPOSURE_ABSOLUTE, v) && v > 0)
 		r.exposure_ms = v / 10.0; // Einheit laut V4L2: 100 µs
 	if (get_ctrl(fd, V4L2_CID_AUTO_WHITE_BALANCE, v))

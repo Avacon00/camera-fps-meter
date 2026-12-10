@@ -101,8 +101,8 @@ void SharedMeter::record_frame(int64_t t_ns, double diff, const std::string &for
 	if (rec.t0 < 0)
 		rec.t0 = t_ns;
 	const double interval_ms = rec.prev_t < 0 ? -1.0 : static_cast<double>(t_ns - rec.prev_t) / 1e6;
-	const std::string row =
-		cfm::frame_csv_row(rec.count++, static_cast<double>(t_ns - rec.t0) / 1e9, interval_ms, diff, format, w, h);
+	const std::string row = cfm::frame_csv_row(rec.count++, static_cast<double>(t_ns - rec.t0) / 1e9, interval_ms,
+						   diff, format, w, h);
 	fputs(row.c_str(), rec.frames);
 	rec.prev_t = t_ns;
 }
