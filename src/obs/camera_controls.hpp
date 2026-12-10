@@ -1,5 +1,6 @@
 // Liest, ob Fokus, Belichtung und Weißabgleich der Kamera auf Automatik oder manuell stehen (nur lesen).
-// Nur für V4L2-Kameras unter Linux; sonst bleibt alles "Unknown".
+// Linux: V4L2-Kameras. Windows: DirectShow-Kameras (ohne Belichtungszeit in ms, siehe camera_controls.cpp).
+// Sonst bleibt alles "Unknown".
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
@@ -53,5 +54,6 @@ private:
 	std::thread thread_;
 };
 
-// device z. B. "/dev/video0". Ein leerer oder unlesbarer Pfad ergibt lauter Unknown.
+// device: Linux z. B. "/dev/video0", Windows die video_device_id der OBS-Quelle. Eine leere, unbekannte oder
+// unlesbare Angabe ergibt lauter Unknown.
 CameraControls read_camera_controls(const std::string &device);

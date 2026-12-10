@@ -36,8 +36,21 @@ endif()
 
 add_subdirectory(src/core)
 
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE src/plugin-main.c src/obs/frame_filter.cpp src/obs/meter_registry.cpp src/obs/dock.cpp src/obs/camera_controls.cpp)
+target_sources(
+  ${CMAKE_PROJECT_NAME}
+  PRIVATE
+    src/plugin-main.c
+    src/obs/frame_filter.cpp
+    src/obs/meter_registry.cpp
+    src/obs/dock.cpp
+    src/obs/camera_controls.cpp
+)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE cfm_core)
+
+if(WIN32)
+  # DirectShow (Kamera-Automatik auslesen): Geräteliste und COM
+  target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE strmiids ole32 oleaut32)
+endif()
 
 option(BUILD_TESTS "Build the measurement core tests" ON)
 if(BUILD_TESTS)

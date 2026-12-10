@@ -51,7 +51,7 @@ Viele Kameras fallen bei wenig Licht still auf **40 oder sogar 30 Bilder pro Sek
 4. **Frame-Streifen** – die letzte Sekunde, ein Strich pro Takt: hoch = neu, kurz = Wiederholung, Umriss = Lücke.
 5. **Verlauf** – die letzten 30 Sekunden, das Soll als gestrichelte Linie.
 6. **Hinweis** – als *Vermutung* formuliert, nie als Tatsache. Er sagt auch, wenn alles in Ordnung ist.
-7. **Kamera-Automatik** – ob Fokus, Belichtung und Weißabgleich manuell oder auf Automatik stehen (Linux, V4L2-Kameras).
+7. **Kamera-Automatik** – ob Fokus, Belichtung und Weißabgleich manuell oder auf Automatik stehen (Linux: V4L2-Kameras; Windows: DirectShow-Kameras, siehe [Einschränkungen](#einschränkungen)).
 8. **Bedienung** – Soll-Bildrate, gemessenen Wert übernehmen, **Messung komplett ausschalten**, CSV-Aufzeichnung starten.
 
 </td>
@@ -77,7 +77,9 @@ Unter Linux mit V4L2-Kameras liest das Plugin die Belichtungszeit (nur lesen) un
 | Manuelle Belichtung **länger** als ein Bild | „Belichtungszeit zu lang: 23,8 ms, erlaubt sind höchstens 16,7 ms“ |
 | Manuelle Belichtung passt, Rate ist trotzdem niedrig | „Belichtungszeit ist nicht der Grund“ – schau auf Bildverarbeitung, USB, das Soll |
 | Belichtung auf **Automatik** und Rate niedrig | Eine Vermutung: Die Kamera verlängert die Belichtung im Dunkeln selbst – stell sie auf manuell |
-| Nicht lesbar (andere Systeme, PipeWire …) | Die allgemeine Vermutung „Belichtung zu lang“ |
+| Nicht lesbar (macOS, PipeWire, Capture Cards …) | Die allgemeine Vermutung „Belichtung zu lang“ |
+
+Unter Windows liest das Plugin nur, ob Fokus, Belichtung und Weißabgleich auf Automatik oder manuell stehen. Die Belichtungszeit in Millisekunden zeigt es dort nicht: DirectShow liefert sie nur in Zweierpotenz-Stufen, zu grob, um zu sagen, ob sie zu deinem Soll passt. Der Hinweis „Belichtung steht auf Automatik“ kommt trotzdem.
 
 ### Ein echtes Beispiel
 
@@ -130,7 +132,7 @@ Voraussetzungen: Windows 10 oder 11 (64 Bit), OBS Studio 33 (64 Bit).
 
 **Deinstallieren:** den Ordner `C:\ProgramData\obs-studio\plugins\camera-fps-meter` löschen.
 
-Unter Windows zeigt das Dock keine Kamera-Automatik (Fokus, Belichtung, Weißabgleich) – das Auslesen gibt es vorerst nur unter Linux. Alles andere funktioniert gleich.
+Unter Windows zeigt das Dock Fokus, Belichtung und Weißabgleich (Automatik oder manuell) von DirectShow-Kameras. Das Auslesen ist neu und lief noch nie an einer echten Kamera; die Belichtungszeit in ms gibt es nur unter Linux. Alles andere funktioniert gleich.
 
 ### Erste Schritte
 
@@ -248,8 +250,8 @@ Das sind Dateiquellen. Capture Cards, spiegellose Kameras, H.264/HEVC und PipeWi
 
 ## Einschränkungen
 
-- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows 10/11 ist eine ungetestete Beta: es kompiliert und besteht die automatischen Tests in der CI, lief aber noch nicht in OBS** (die Kamera-Automatik-Hinweise gibt es vorerst nur unter Linux). macOS ist ungetestet und wird in der CI nicht gebaut.
-- Fokus, Belichtung und Weißabgleich lassen sich nur bei V4L2-Kameras (Linux) auslesen. Anderswo zeigt das Dock nur den allgemeinen Hinweis.
+- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows 10/11 ist eine ungetestete Beta: es kompiliert und besteht die automatischen Tests in der CI, lief aber noch nicht in OBS** (das Auslesen der Kamera-Automatik unter Windows lief noch nie an einer echten Kamera). macOS ist ungetestet und wird in der CI nicht gebaut.
+- Fokus, Belichtung und Weißabgleich lassen sich bei V4L2-Kameras (Linux) und DirectShow-Kameras (Windows, an echter Hardware ungetestet; die Belichtungszeit in ms nur unter Linux) auslesen. Capture Cards und Kameras ohne diese Steuerung zeigen nur den allgemeinen Hinweis.
 - Noch nicht getestet: Capture Cards, DSLM über HDMI, H.264/HEVC-Quellen, PipeWire-Kameras, GPU-Bilder.
 
 ## Mithilfe gesucht
