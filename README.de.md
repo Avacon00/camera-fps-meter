@@ -7,7 +7,7 @@
 [![Lizenz: GPL-2.0-or-later](https://img.shields.io/badge/Lizenz-GPL--2.0--or--later-blue.svg)](LICENSE)
 ![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
 ![Linux](https://img.shields.io/badge/Linux-getestet-2ea44f)
-![Windows](https://img.shields.io/badge/Windows-geplant-lightgrey)
+![Windows](https://img.shields.io/badge/Windows%2010%2F11-ungetestete%20Beta-yellow)
 ![Stand](https://img.shields.io/badge/Stand-Beta%200.1.1--beta1-orange)
 
 [English](README.md) · **Deutsch**
@@ -90,27 +90,122 @@ Gemessen mit einer 1080p60-USB-Webcam. Fokus, Belichtungsmodus und Weißabgleich
 
 Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung angesehen hatten.
 
-## Installation (Linux, OBS 33)
+## Installation
 
-1. `camera-fps-meter-0.1.1-linux-x86_64.tar.xz` vom [Release 0.1.1-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.1-beta1) laden (braucht OBS 33, Qt ≥ 6.4, glibc ≥ 2.34; Paket-Version, nicht Flatpak) oder selbst bauen (siehe [Bauen](#bauen)).
-2. Entpacken (`tar xJf camera-fps-meter-0.1.1-linux-x86_64.tar.xz`) und im Ordner `./install.sh` ausführen (aus dem Quelltext: `tools/install-user.sh`). Es kopiert das Plugin nach  
-   `~/.local/share/obs-studio/plugins/camera-fps-meter/camera-fps-meter.so` (+ `data/locale`).
-3. OBS neu starten.
-4. Rechtsklick auf die Kameraquelle → **Filter** → **Audio-/Videofilter** → **Camera FPS Meter**.
-5. Dock über das Menü **Docks** → *Camera FPS Meter* öffnen.
+Fertige Dateien hängen am [Release 0.1.1-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.1-beta1). Du brauchst **OBS Studio 33** (64 Bit).
+
+### Linux
+
+Voraussetzungen: OBS Studio 33 als Paket der Distribution (**nicht Flatpak**), x86_64, Qt ≥ 6.4, glibc ≥ 2.34 (Ubuntu 24.04, Debian 13, Fedora 40 oder neuer und vergleichbare Distributionen).
+
+1. `camera-fps-meter-0.1.1-linux-x86_64.tar.xz` vom Release herunterladen.
+2. Entpacken und das Installationsskript starten – Root-Rechte sind nicht nötig:
+   ```sh
+   tar xJf camera-fps-meter-0.1.1-linux-x86_64.tar.xz
+   cd camera-fps-meter-0.1.1-linux-x86_64
+   ./install.sh
+   ```
+   Das kopiert das Plugin nach `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
+3. OBS neu starten, dann weiter mit [Erste Schritte](#erste-schritte).
+
+**Deinstallieren:** `rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter`
 
 > Der alte Ort `~/.config/obs-studio/plugins/<Name>/bin/64bit` gilt in OBS 33 als *Legacy* und funktioniert in einer späteren Version nicht mehr. Nimm den Pfad oben.
 
+### Windows 10/11
+
+> ⚠️ **Ungetestete Beta.** Der Windows-Build kompiliert und besteht alle automatischen Tests, lief aber noch bei niemandem in OBS. Bitte [sag Bescheid](https://github.com/Avacon00/camera-fps-meter/issues), ob es bei dir funktioniert.
+
+Voraussetzungen: Windows 10 oder 11 (64 Bit), OBS Studio 33 (64 Bit).
+
+1. OBS schließen.
+2. `camera-fps-meter-0.1.1-windows-x64.zip` vom Release herunterladen.
+3. Das ZIP nach `C:\ProgramData\obs-studio\plugins\` entpacken. Windows fragt eventuell nach Administratorrechten.
+   Danach muss diese Datei existieren:
+   ```
+   C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
+   ```
+   (`C:\ProgramData` ist im Explorer versteckt – den Pfad einfach oben in die Adresszeile tippen.)
+4. OBS starten, dann weiter mit [Erste Schritte](#erste-schritte).
+
+**Deinstallieren:** den Ordner `C:\ProgramData\obs-studio\plugins\camera-fps-meter` löschen.
+
+Unter Windows zeigt das Dock keine Kamera-Automatik (Fokus, Belichtung, Weißabgleich) – das Auslesen gibt es vorerst nur unter Linux. Alles andere funktioniert gleich.
+
+### Erste Schritte
+
+1. Rechtsklick auf die Kameraquelle → **Filter** → **Audio-/Videofilter** → **+** → **Camera FPS Meter**.
+2. Dock über das Menü **Docks** → *Camera FPS Meter* öffnen.
+
+**Filter oder Dock erscheinen nicht?** Unter **Hilfe → Protokolldateien → Aktuelles Protokoll anzeigen** nach Zeilen mit `camera-fps-meter` suchen. Sie zeigen, ob OBS das Plugin gefunden und geladen hat – bitte in einen Fehlerbericht mit hineinkopieren.
+
 ## Bauen
 
-Voraussetzungen: Entwicklungsdateien von OBS Studio 33 (`libobs`, `obs-frontend-api`), Qt 6 (Widgets), CMake ≥ 3.28, ein C++17-Compiler und SIMDe (`libsimde-dev` unter Debian/Ubuntu).
+Das brauchst du nur, wenn du am Code arbeiten willst oder die fertige Datei auf deinem System nicht läuft.
+
+### Linux
+
+Getestet unter Ubuntu 24.04. Nötig sind CMake ≥ 3.28, Ninja, ein C++17-Compiler, Qt 6 (Widgets), SIMDe und die Entwicklungsdateien von OBS (`libobs`, `obs-frontend-api`).
+
+**1. Bau-Abhängigkeiten installieren** (Ubuntu 24.04 / Debian-basiert):
 
 ```sh
+sudo apt install build-essential cmake ninja-build git pkg-config \
+                 qt6-base-dev libgl1-mesa-dev libsimde-dev libobs-dev
+```
+
+- Hast du OBS aus dem offiziellen PPA (`ppa:obsproject/obs-studio`) installiert, enthält dessen Paket `obs-studio` die Entwicklungsdateien schon – dann `libobs-dev` weglassen.
+- Ein Plugin, das gegen ältere OBS-Header gebaut wurde (z. B. OBS 30 aus dem Ubuntu-Archiv), läuft auch in neueren OBS-Versionen. Umgekehrt nicht.
+- Andere Distributionen (nicht getestet, Paketnamen können abweichen): Fedora `gcc-c++ cmake ninja-build qt6-qtbase-devel simde-devel obs-studio-devel`, Arch `base-devel cmake ninja qt6-base simde obs-studio`.
+
+**2. Bauen, testen, installieren:**
+
+```sh
+git clone https://github.com/Avacon00/camera-fps-meter.git
+cd camera-fps-meter
 cmake --preset ubuntu-x86_64
 cmake --build build_x86_64
-ctest --test-dir build_x86_64        # automatische Tests (doctest)
-tools/install-user.sh
+ctest --test-dir build_x86_64        # automatische Tests
+tools/install-user.sh                # kopiert nach ~/.local/share/obs-studio/plugins/camera-fps-meter
 ```
+
+`tools/package-linux-user.sh` packt den Build in dasselbe `.tar.xz` wie auf der Release-Seite.
+
+### Windows 10/11
+
+Nötig (alles kostenlos):
+
+| Werkzeug | Hinweis |
+|---|---|
+| [Visual Studio 2022](https://visualstudio.microsoft.com/de/vs/community/) (Community reicht) | Im Installer die Workload **Desktopentwicklung mit C++** wählen und unter *Einzelne Komponenten* **Windows 11 SDK (10.0.22621.0)** – dieses SDK ist Pflicht, auch unter Windows 10. |
+| [CMake](https://cmake.org/download/) ≥ 3.28 | Bei der Installation *Add CMake to the PATH* anhaken. |
+| [Git für Windows](https://git-scm.com/download/win) | |
+
+OBS, Qt und andere Bibliotheken musst du **nicht** selbst installieren: Das erste `cmake --preset` lädt den Quelltext von OBS 33.0.2 und die passenden vorgebauten Abhängigkeiten (Versionen und Prüfsummen in `buildspec.json`) in den Ordner `.deps` und baut `libobs`. Das dauert einmalig 10–30 Minuten und braucht einige GB Platz; spätere Builds gehen schnell.
+
+In einem normalen **PowerShell**-Fenster:
+
+```powershell
+git clone https://github.com/Avacon00/camera-fps-meter.git
+cd camera-fps-meter
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+ctest --test-dir build_x64 -C RelWithDebInfo     # automatische Tests
+```
+
+**Installieren** – in einer PowerShell, die *als Administrator* gestartet wurde, bei geschlossenem OBS:
+
+```powershell
+cmake --install build_x64 --config RelWithDebInfo
+```
+
+Das installiert nach `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`, an dieselbe Stelle wie das ZIP.
+
+**Häufige Probleme**
+
+- *„… but no Windows SDK with that version was found“* → dieses SDK über den Visual Studio Installer nachinstallieren (siehe Tabelle).
+- *„Could not create named generator Visual Studio 17 2022“* → die C++-Workload von Visual Studio 2022 fehlt.
+- *Download-Fehler beim ersten `cmake --preset`* → Internetverbindung/Proxy prüfen, den Ordner `.deps` löschen und erneut starten.
 
 ## So funktioniert es
 
@@ -149,11 +244,11 @@ Das sind Dateiquellen. Capture Cards, spiegellose Kameras, H.264/HEVC und PipeWi
 
 **Geht es mit OBS auf Englisch?** Ja. Das Dock gibt es auf Deutsch und Englisch und folgt der OBS-Sprache.
 
-**Wohin gehen meine Daten?** Nirgendwohin. Alles bleibt auf deinem Rechner. CSV-Aufzeichnungen entstehen nur, wenn du *Aufzeichnung starten* drückst (nach `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`).
+**Wohin gehen meine Daten?** Nirgendwohin. Alles bleibt auf deinem Rechner. CSV-Aufzeichnungen entstehen nur, wenn du *Aufzeichnung starten* drückst (Linux: `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`, Windows: `%APPDATA%\obs-studio\plugin_config\camera-fps-meter\recordings\`).
 
 ## Einschränkungen
 
-- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows ist für 1.0 geplant: es kompiliert in der CI, wurde aber noch nicht ausgeführt oder getestet** (die Kamera-Automatik-Hinweise gibt es vorerst nur unter Linux). macOS ist ungetestet und wird in der CI nicht gebaut.
+- **Zuerst Linux.** Getestet unter Pop!_OS mit OBS 33.0.2 und einer V4L2-Webcam (MJPEG, 1080p60). **Windows 10/11 ist eine ungetestete Beta: es kompiliert und besteht die automatischen Tests in der CI, lief aber noch nicht in OBS** (die Kamera-Automatik-Hinweise gibt es vorerst nur unter Linux). macOS ist ungetestet und wird in der CI nicht gebaut.
 - Fokus, Belichtung und Weißabgleich lassen sich nur bei V4L2-Kameras (Linux) auslesen. Anderswo zeigt das Dock nur den allgemeinen Hinweis.
 - Noch nicht getestet: Capture Cards, DSLM über HDMI, H.264/HEVC-Quellen, PipeWire-Kameras, GPU-Bilder.
 

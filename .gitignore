@@ -7,3 +7,7 @@ __pycache__/
 
 # Lokale Arbeitsanweisungen (nicht öffentlich)
 dist/
+
+# Abhängigkeiten und Pakete aus dem Build
+.deps/
+release/
