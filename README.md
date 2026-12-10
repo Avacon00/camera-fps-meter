@@ -8,7 +8,7 @@
 ![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
 ![Linux](https://img.shields.io/badge/Linux-tested-2ea44f)
 ![Windows](https://img.shields.io/badge/Windows%2010%2F11-untested%20beta-yellow)
-![Status](https://img.shields.io/badge/status-beta%200.1.1--beta1-orange)
+![Status](https://img.shields.io/badge/status-beta%200.1.2--beta1-orange)
 
 **English** · [Deutsch](README.de.md)
 
@@ -94,17 +94,17 @@ The plugin's own hint said "about 24 ms" – before we looked at the setting.
 
 ## Install
 
-Ready-made files are attached to the [0.1.1-beta1 release](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.1-beta1). You need **OBS Studio 33** (64-bit).
+Ready-made files are attached to the [0.1.2-beta1 release](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.2-beta1). You need **OBS Studio 33** (64-bit).
 
 ### Linux
 
 Needs: OBS Studio 33 as a native package (**not Flatpak**), x86_64, Qt ≥ 6.4, glibc ≥ 2.34 (Ubuntu 24.04, Debian 13, Fedora 40 or newer, and comparable distributions).
 
-1. Download `camera-fps-meter-0.1.1-linux-x86_64.tar.xz` from the release.
+1. Download `camera-fps-meter-0.1.2-linux-x86_64.tar.xz` from the release.
 2. Unpack it and run the installer – no root rights needed:
    ```sh
-   tar xJf camera-fps-meter-0.1.1-linux-x86_64.tar.xz
-   cd camera-fps-meter-0.1.1-linux-x86_64
+   tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
+   cd camera-fps-meter-0.1.2-linux-x86_64
    ./install.sh
    ```
    This copies the plugin to `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
@@ -121,7 +121,7 @@ Needs: OBS Studio 33 as a native package (**not Flatpak**), x86_64, Qt ≥ 6.4, 
 Needs: Windows 10 or 11 (64-bit), OBS Studio 33 (64-bit).
 
 1. Close OBS.
-2. Download `camera-fps-meter-0.1.1-windows-x64.zip` from the release.
+2. Download `camera-fps-meter-0.1.2-windows-x64.zip` from the release.
 3. Unpack the ZIP into `C:\ProgramData\obs-studio\plugins\`. Windows may ask for administrator rights.
    Afterwards this file must exist:
    ```
