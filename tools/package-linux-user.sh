@@ -2,8 +2,9 @@
 # Packs the built plugin into an archive for a per-user install (no root needed):
 #   camera-fps-meter-<version>-linux-x86_64.tar.xz
 #     camera-fps-meter-<version>-linux-x86_64/
-#       camera-fps-meter.so  data/locale/*.ini  install.sh  LICENSE
-# install.sh copies the plugin to $XDG_DATA_HOME/obs-studio/plugins/camera-fps-meter (OBS 33 layout).
+#       camera-fps-meter.so  data/locale/*.ini  install.sh  uninstall.sh  ANLEITUNG-LINUX.txt  LICENSE
+# install.sh checks prerequisites (Flatpak vs native OBS, OBS >= 33, shared libraries) and copies the
+# plugin to $XDG_DATA_HOME/obs-studio/plugins/camera-fps-meter (OBS 33 layout).
 # Usage: tools/package-linux-user.sh [build dir] [output dir]   (defaults: build_x86_64 release)
 # SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
@@ -25,19 +26,10 @@ cp -L "$so" "$pkg/$name.so"
 strip --strip-unneeded "$pkg/$name.so"
 cp data/locale/*.ini "$pkg/data/locale/"
 cp LICENSE "$pkg/"
-cat > "$pkg/install.sh" <<'EOF'
-#!/usr/bin/env bash
-# Installs Camera FPS Meter for the current user (OBS 33 layout, no root needed).
-set -euo pipefail
-cd "$(dirname "$0")"
-name="camera-fps-meter"
-dest="${XDG_DATA_HOME:-$HOME/.local/share}/obs-studio/plugins/$name"
-mkdir -p "$dest/data/locale"
-cp "$name.so" "$dest/$name.so.new" && mv "$dest/$name.so.new" "$dest/$name.so"
-cp data/locale/*.ini "$dest/data/locale/"
-echo "Installed to $dest. Restart OBS."
-EOF
-chmod 755 "$pkg/install.sh"
+cp packaging/linux/ANLEITUNG-LINUX.txt "$pkg/"
+cp packaging/linux/install.sh "$pkg/install.sh"
+cp packaging/linux/uninstall.sh "$pkg/uninstall.sh"
+chmod 755 "$pkg/install.sh" "$pkg/uninstall.sh"
 
 mkdir -p "$out"
 archive="$(cd "$out" && pwd)/$dirname.tar.xz"

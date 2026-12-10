@@ -1,0 +1,145 @@
+================================================================================
+  CAMERA FPS METER - INSTALLATION UNTER WINDOWS 10 / 11 (DEUTSCH)
+  (English instructions follow below)
+================================================================================
+
+WAS DU BRAUCHST (AUCH AUF EINEM GANZ FRISCHEN WINDOWS)
+------------------------------------------------------
+1. Windows 10 oder Windows 11 (64-Bit).
+2. OBS Studio 33 oder neuer (64-Bit) -> https://obsproject.com/de/download
+   (OBS 32 und aelter werden NICHT unterstuetzt.)
+3. Keine Zusatzprogramme wie Python oder FFmpeg noetig!
+   Das Plugin bringt alles selbst mit. Einzige Systemkomponente ist die
+   offizielle "Microsoft Visual C++ 2015-2022 Redistributable (x64)".
+   - Hast du OBS ueber den normalen OBS-Installer installiert, ist sie
+     bereits automatisch auf deinem PC!
+   - Nur falls du ein komplett frisch installiertes Windows hast UND OBS nur
+     als Portable-ZIP nutzt, lade sie einmalig direkt bei Microsoft herunter:
+     https://aka.ms/vs/17/release/vc_redist.x64.exe
+     (Unser Skript install.bat prueft das auch automatisch fuer dich.)
+
+
+SCHRITT-FUER-SCHRITT-INSTALLATION (EINSTEIGER - EMPFOHLEN)
+----------------------------------------------------------
+1. Schliesse OBS Studio, falls es gerade offen ist.
+2. WICHTIG: Mache im Windows-Explorer einen Rechtsklick auf die heruntergeladene
+   ZIP-Datei und klicke auf "Alle extrahieren..." -> "Extrahieren".
+   (Starte install.bat NICHT direkt aus der ungeoeffneten ZIP-Vorschau!)
+3. Oeffne den neu entpackten Ordner und mache einen Doppelklick auf:
+     install.bat
+4. Windows fragt kurz nach Administrator-Rechten ("Moechten Sie zulassen...").
+   Klicke auf "Ja". Falls Windows SmartScreen nachfragt: "Weitere Informationen"
+   -> "Trotzdem ausfuehren".
+5. Warte, bis im Fenster "[FERTIG] Camera FPS Meter wurde erfolgreich
+   installiert!" steht.
+
+
+MANUELLE INSTALLATION (OHNE SKRIPT)
+-----------------------------------
+Falls du lieber von Hand kopierst:
+1. Schliesse OBS Studio.
+2. Tippe oben in die Adresszeile des Windows-Explorers genau diesen Pfad ein
+   und druecke Enter (der Ordner ProgramData ist normalerweise versteckt):
+     C:\ProgramData\obs-studio\plugins
+   (Falls die Unterordner obs-studio\plugins noch fehlen, lege sie einfach an.)
+3. Kopiere den kompletten Ordner "camera-fps-meter" aus diesem ZIP dort hinein.
+   Am Ende muss genau diese Datei existieren:
+     C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
+
+Sonderfall OBS im Portable-Modus:
+Startest du OBS mit --portable oder portable_mode.txt, sucht OBS Plugins nicht
+unter C:\ProgramData, sondern direkt in deinem OBS-Ordner. Kopiere dann:
+  - camera-fps-meter\bin\64bit\camera-fps-meter.dll
+      nach <Dein-OBS-Ordner>\obs-plugins\64bit\camera-fps-meter.dll
+  - den Inhalt von camera-fps-meter\data\
+      nach <Dein-OBS-Ordner>\data\obs-plugins\camera-fps-meter\
+
+
+ERSTE SCHRITTE IN OBS STUDIO
+----------------------------
+1. OBS Studio starten.
+2. Rechtsklick auf deine Kameraquelle -> "Filter".
+3. Unten links unter "Audio-/Videofilter" (NICHT Effektfilter!) auf "+" klicken
+   -> "Camera FPS Meter" auswaehlen -> "Schliessen".
+4. Oben in der OBS-Menueleiste auf "Docks" klicken -> "Camera FPS Meter"
+   einschalten. Das Dock kannst du frei in deine OBS-Oberflaeche ziehen.
+
+
+FEHLERBEHEBUNG & DEINSTALLATION
+-------------------------------
+- Filter oder Dock taucht in OBS nicht auf?
+  Pruefe in OBS unter "Hilfe -> Protokolldateien -> Aktuelles Protokoll anzeigen",
+  ob dort Zeilen mit "camera-fps-meter" stehen und ob du wirklich OBS 33+ nutzt.
+- Deinstallieren:
+  OBS schliessen und "uninstall.bat" doppelt anklicken (oder den Ordner
+  C:\ProgramData\obs-studio\plugins\camera-fps-meter loeschen).
+- Fragen oder Probleme:
+  https://github.com/Avacon00/camera-fps-meter/issues
+
+
+================================================================================
+  CAMERA FPS METER - WINDOWS 10 / 11 INSTALLATION GUIDE (ENGLISH)
+================================================================================
+
+REQUIREMENTS (EVEN ON A BRAND-NEW WINDOWS INSTALL)
+--------------------------------------------------
+1. Windows 10 or Windows 11 (64-bit).
+2. OBS Studio 33 or newer (64-bit) -> https://obsproject.com/download
+   (OBS 32 and older are NOT supported.)
+3. No Python, FFmpeg or extra tools needed!
+   The only Windows runtime used is the official "Microsoft Visual C++
+   2015-2022 Redistributable (x64)":
+   - If you installed OBS with the standard OBS installer, you already have it!
+   - Only if you are on a brand-new Windows install AND run OBS from a portable
+     ZIP, install it once from Microsoft:
+     https://aka.ms/vs/17/release/vc_redist.x64.exe
+     (install.bat checks this automatically for you as well.)
+
+
+EASY INSTALLATION (RECOMMENDED)
+-------------------------------
+1. Close OBS Studio if it is running.
+2. IMPORTANT: Right-click the downloaded ZIP file in Windows Explorer and click
+   "Extract All..." -> "Extract".
+   (Do NOT run install.bat directly inside Explorer's unextracted ZIP preview!)
+3. Open the extracted folder and double-click:
+     install.bat
+4. Click "Yes" when Windows asks for administrator rights (if SmartScreen
+   appears: click "More info" -> "Run anyway").
+5. Wait until the window says "[DONE] Camera FPS Meter was installed
+   successfully!".
+
+
+MANUAL INSTALLATION (WITHOUT SCRIPT)
+------------------------------------
+1. Close OBS Studio.
+2. Paste this path into the Windows Explorer address bar and press Enter
+   (C:\ProgramData is hidden by default):
+     C:\ProgramData\obs-studio\plugins
+   (Create obs-studio\plugins if it does not exist yet.)
+3. Copy the entire "camera-fps-meter" folder into that directory so this file
+   exists:
+     C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
+
+Portable OBS note:
+If you run OBS in portable mode (--portable / portable_mode.txt), copy
+camera-fps-meter.dll into <OBS-folder>\obs-plugins\64bit\ and the contents of
+camera-fps-meter\data\ into <OBS-folder>\data\obs-plugins\camera-fps-meter\.
+
+
+FIRST STEPS IN OBS STUDIO
+-------------------------
+1. Start OBS Studio.
+2. Right-click your camera source -> "Filters".
+3. Under "Audio/Video Filters" (NOT Effect Filters!) click "+"
+   -> choose "Camera FPS Meter" -> "Close".
+4. Open the top menu "Docks" -> click "Camera FPS Meter".
+
+
+TROUBLESHOOTING & UNINSTALL
+---------------------------
+- Filter or dock missing? Check "Help -> Log Files -> View Current Log" for
+  lines mentioning "camera-fps-meter", and make sure OBS is version 33 or newer.
+- Uninstall: close OBS and double-click "uninstall.bat" (or delete the folder
+  C:\ProgramData\obs-studio\plugins\camera-fps-meter).
+- Issues & feedback: https://github.com/Avacon00/camera-fps-meter/issues

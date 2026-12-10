@@ -59,13 +59,34 @@ function Package {
     Remove-Item @RemoveArgs
 
     Log-Group "Archiving ${ProductName}..."
+    $StageDir = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "${OutputName}-stage"
+    Remove-Item -Recurse -Force -ErrorAction 'SilentlyContinue' -Path $StageDir
+    New-Item -ItemType Directory -Force -Path "${StageDir}/${ProductName}" | Out-Null
+
+    Copy-Item -Recurse -Force `
+        -Path "${ProjectRoot}/release/${Configuration}/${ProductName}/*" `
+        -Destination "${StageDir}/${ProductName}"
+    Get-ChildItem -Recurse -File -Filter '*.pdb' -Path "${StageDir}/${ProductName}" | Remove-Item -Force
+
+    foreach ( $HelperFile in @('install.bat', 'uninstall.bat', 'ANLEITUNG-WINDOWS.txt') ) {
+        $RawText = Get-Content -Raw -Encoding UTF8 -Path "${ProjectRoot}/packaging/windows/${HelperFile}"
+        $CrLfText = ($RawText -replace "`r?`n", "`r`n")
+        [System.IO.File]::WriteAllText(
+            "${StageDir}/${HelperFile}",
+            $CrLfText,
+            (New-Object System.Text.UTF8Encoding($false))
+        )
+    }
+    Copy-Item -Force -Path "${ProjectRoot}/LICENSE" -Destination "${StageDir}/LICENSE"
+
     $CompressArgs = @{
-        Path = (Get-ChildItem -Path "${ProjectRoot}/release/${Configuration}" -Exclude "${OutputName}*.*")
+        Path = (Get-ChildItem -Path $StageDir)
         CompressionLevel = 'Optimal'
         DestinationPath = "${ProjectRoot}/release/${OutputName}.zip"
         Verbose = ($Env:CI -ne $null)
     }
     Compress-Archive -Force @CompressArgs
+    Remove-Item -Recurse -Force -ErrorAction 'SilentlyContinue' -Path $StageDir
     Log-Group
 }
 

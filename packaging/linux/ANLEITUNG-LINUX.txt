@@ -1,0 +1,128 @@
+================================================================================
+  CAMERA FPS METER - INSTALLATION UNTER LINUX (DEUTSCH)
+  (English instructions follow below)
+================================================================================
+
+WICHTIG VORAB (AUCH FUER EIN GANZ FRISCHES LINUX)
+-------------------------------------------------
+- Benoetigt wird OBS Studio 33 oder neuer (64-Bit, x86_64).
+  OBS 32 und aelter werden NICHT unterstuetzt.
+- Es werden KEIN Python, KEINE Hintergrund-Skripte und KEINE fremden Runtimes
+  benoetigt! Alles, was das Plugin braucht (libobs + Qt 6), bringt dein
+  normales OBS-Paket bereits automatisch mit.
+- ACHTUNG FLATPAK: Nutze NICHT die Flatpak-Version von OBS aus dem App-Store /
+  Pop!_Shop / Discover! Flatpak-OBS laeuft in einer abgeschotteten Sandbox und
+  ignoriert normale Plugins. Installiere OBS als natives Paket (siehe unten).
+
+
+SEGMENT 1: UBUNTU / POP!_OS / DEBIAN / LINUX MINT
+-------------------------------------------------
+Voraussetzung pruefen:
+  OBS Studio 33+ als natives Paket (ab Ubuntu/Pop!_OS 26.04 bzw. ueber das
+  offizielle OBS-PPA):
+    sudo add-apt-repository ppa:obsproject/obs-studio
+    sudo apt update && sudo apt install obs-studio
+
+Installation - Weg A (Empfohlen, ohne Root/sudo, aus diesem .tar.xz-Archiv):
+  Im entpackten Ordner einfach ausfuehren:
+    ./install.sh
+  (Das Skript prueft automatisch auf Flatpak, OBS-Version und Bibliotheken und
+   kopiert das Plugin nach ~/.local/share/obs-studio/plugins/camera-fps-meter.)
+
+Installation - Weg B (Systemweites .deb-Paket von der GitHub-Release-Seite):
+    sudo apt install ./camera-fps-meter-*-x86_64-linux-gnu.deb
+
+
+SEGMENT 2: ARCH LINUX / CACHYOS / MANJARO / ENDEAVOUROS
+-------------------------------------------------------
+Voraussetzung auf frischem Arch / CachyOS:
+  Natives OBS Studio 33+ (bringt Qt 6 automatisch mit):
+    sudo pacman -S obs-studio
+
+Installation - Weg A (Schnellstart mit diesem fertigen .tar.xz, ohne sudo):
+  Im entpackten Ordner einfach ausfuehren:
+    ./install.sh
+  (Laeuft auf aktuellem Arch/CachyOS direkt, installiert nach
+   ~/.local/share/obs-studio/plugins/camera-fps-meter und prueft per ldd, ob
+   alle Bibliotheken da sind.)
+
+Installation - Weg B (Natives pacman-Paket per PKGBUILD selber bauen):
+    sudo pacman -S --needed base-devel git cmake ninja simde obs-studio qt6-base
+    git clone https://github.com/Avacon00/camera-fps-meter.git
+    cd camera-fps-meter/packaging/arch
+    makepkg -si
+  (Installiert sauber ueber pacman nach /usr/lib/obs-modules/plugins/ und
+   laesst sich jederzeit mit "sudo pacman -R camera-fps-meter" entfernen.)
+
+
+ERSTE SCHRITTE IN OBS STUDIO 33
+-------------------------------
+1. OBS Studio (neu) starten.
+2. Rechtsklick auf deine Kameraquelle -> "Filter".
+3. Unter "Audio-/Videofilter" (NICHT Effektfilter!) auf "+" klicken
+   -> "Camera FPS Meter" waehlen.
+4. Oben im Menue "Docks" -> "Camera FPS Meter" einschalten.
+
+Deinstallieren (Weg A):
+  ./uninstall.sh   (oder: rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter)
+
+
+================================================================================
+  CAMERA FPS METER - LINUX INSTALLATION GUIDE (ENGLISH)
+================================================================================
+
+IMPORTANT BEFORE YOU START (FRESH LINUX INSTALL)
+------------------------------------------------
+- Requires OBS Studio 33 or newer (64-bit, x86_64). OBS 32 and older are NOT
+  supported.
+- No Python, background scripts or extra runtimes are needed! Everything the
+  plugin uses (libobs + Qt 6) is pulled in automatically by your native OBS
+  package.
+- NO FLATPAK: Do NOT use the Flatpak version of OBS from Software Center /
+  Pop!_Shop / Discover. Flatpak OBS runs in a sandbox and ignores normal
+  plugins. Install the native distro package instead (see below).
+
+
+SEGMENT 1: UBUNTU / POP!_OS / DEBIAN / LINUX MINT
+-------------------------------------------------
+Prerequisite (native OBS Studio 33+ package, Ubuntu/Pop!_OS 26.04+ or OBS PPA):
+    sudo add-apt-repository ppa:obsproject/obs-studio
+    sudo apt update && sudo apt install obs-studio
+
+Install - Option A (Recommended, no root/sudo needed, from this .tar.xz):
+    ./install.sh
+  (Automatically checks for Flatpak, OBS version and shared libraries, and
+   installs to ~/.local/share/obs-studio/plugins/camera-fps-meter.)
+
+Install - Option B (System-wide .deb from the GitHub release page):
+    sudo apt install ./camera-fps-meter-*-x86_64-linux-gnu.deb
+
+
+SEGMENT 2: ARCH LINUX / CACHYOS / MANJARO / ENDEAVOUROS
+-------------------------------------------------------
+Prerequisite on a fresh Arch / CachyOS system:
+    sudo pacman -S obs-studio
+
+Install - Option A (Quick install from this pre-built .tar.xz, no sudo):
+    ./install.sh
+  (Installs to ~/.local/share/obs-studio/plugins/camera-fps-meter and verifies
+   all shared libraries via ldd.)
+
+Install - Option B (Native pacman package via PKGBUILD):
+    sudo pacman -S --needed base-devel git cmake ninja simde obs-studio qt6-base
+    git clone https://github.com/Avacon00/camera-fps-meter.git
+    cd camera-fps-meter/packaging/arch
+    makepkg -si
+  (Installs cleanly via pacman to /usr/lib/obs-modules/plugins/ and can be
+   removed anytime with "sudo pacman -R camera-fps-meter".)
+
+
+FIRST STEPS IN OBS STUDIO 33
+----------------------------
+1. Start (or restart) OBS Studio.
+2. Right-click your camera source -> "Filters".
+3. Under "Audio/Video Filters" (NOT Effect Filters!) click "+" -> "Camera FPS Meter".
+4. Open "Docks" -> "Camera FPS Meter" from the top menu.
+
+Uninstall (Option A):
+  ./uninstall.sh   (or: rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter)

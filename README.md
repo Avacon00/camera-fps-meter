@@ -94,14 +94,42 @@ The plugin's own hint said "about 24 ms" – before we looked at the setting.
 
 ## Install
 
-Ready-made files are attached to the [0.1.2-beta1 release](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.2-beta1). You need **OBS Studio 33** (64-bit).
+Ready-made files are attached to the [0.1.2-beta1 release](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.2-beta1). You need **OBS Studio 33 or newer** (64-bit; OBS 32 and older are not supported).
 
-### Linux
+> **No Python, FFmpeg or background scripts required.** The plugin is a single self-contained native binary. Pick your system below – each download package also includes a plain-text offline guide (`ANLEITUNG-WINDOWS.txt` / `ANLEITUNG-LINUX.txt`, German & English, from the next release onward).
 
-Needs: OBS Studio 33 as a native package (**not Flatpak**), x86_64, Qt ≥ 6.4, glibc ≥ 2.34 (Ubuntu 24.04, Debian 13, Fedora 40 or newer, and comparable distributions).
+### 1. Windows 10 / 11
 
+> ⚠️ **Untested beta.** The Windows build compiles and passes all automatic tests in CI, but nobody has run it in OBS yet. The reading of the camera automation (focus, exposure, white balance) has never run against a real camera. Please [tell us](https://github.com/Avacon00/camera-fps-meter/issues) whether it works for you.
+
+**What you need (even on a brand-new Windows install):**
+- **Windows 10 or 11 (64-bit)** and **OBS Studio 33+** (64-bit).
+- **Microsoft Visual C++ 2015–2022 Redistributable (x64):** if you installed OBS with the standard OBS installer, **you already have this**. Only if you are on a fresh Windows install *and* run OBS from a portable ZIP, install [`vc_redist.x64.exe` directly from Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe) once (`install.bat` checks this automatically for you).
+
+**Step-by-step install:**
+1. Close OBS Studio.
+2. Download `camera-fps-meter-0.1.2-windows-x64.zip` from the release.
+3. **Extract the entire ZIP first:** right-click the ZIP in Windows Explorer → **Extract All…** → **Extract** *(do not start scripts directly inside Explorer's unextracted ZIP preview)*.
+4. **With `install.bat` (included from 0.1.3 onward):** open the extracted folder and double-click **`install.bat`**. Click *Yes* when Windows asks for administrator rights – it checks that OBS is closed and that the Visual C++ runtime is present, then copies the plugin to `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`.
+   **Manual install (also for `0.1.2-beta1`):** paste `C:\ProgramData\obs-studio\plugins` into the Explorer address bar (`C:\ProgramData` is hidden by default) and copy the `camera-fps-meter` folder into it so this file exists:
+   ```
+   C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
+   ```
+5. Start OBS, then continue with [First steps](#first-steps).
+
+**Uninstall:** close OBS and double-click `uninstall.bat` (or delete `C:\ProgramData\obs-studio\plugins\camera-fps-meter`).
+
+On Windows the dock shows focus, exposure and white balance (automatic or manual) of DirectShow cameras. This readout is new and has never run against a real camera; the exposure time in ms is Linux-only. Everything else works the same.
+
+### 2. Ubuntu / Pop!_OS / Debian / Linux Mint
+
+**What you need:**
+- **OBS Studio 33+** as a **native system package** (`apt` / official PPA `ppa:obsproject/obs-studio`) on x86_64, Qt ≥ 6.4, glibc ≥ 2.34.
+- **Do NOT use Flatpak OBS** from the Software Center / Pop!_Shop: Flatpak runs OBS inside a sandbox that ignores normal plugins. Nothing else (no Python, no extra runtimes) is needed – the native `obs-studio` package already pulls in Qt 6.
+
+**Option A – Recommended (for your user account, no root/`sudo` needed):**
 1. Download `camera-fps-meter-0.1.2-linux-x86_64.tar.xz` from the release.
-2. Unpack it and run the installer – no root rights needed:
+2. Unpack it and run the installer (checks for Flatpak, OBS version and shared libraries automatically):
    ```sh
    tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
    cd camera-fps-meter-0.1.2-linux-x86_64
@@ -109,30 +137,43 @@ Needs: OBS Studio 33 as a native package (**not Flatpak**), x86_64, Qt ≥ 6.4, 
    ```
    This copies the plugin to `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
 3. Restart OBS, then continue with [First steps](#first-steps).
-
-**Uninstall:** `rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter`
+4. **Uninstall:** `./uninstall.sh` or `rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter`
 
 > The old location `~/.config/obs-studio/plugins/<name>/bin/64bit` is marked *legacy* in OBS 33 and will stop working in a later version. Use the path above.
 
-### Windows 10/11
+**Option B – System-wide `.deb` package:**
+```sh
+sudo apt install ./camera-fps-meter-*-x86_64-linux-gnu.deb
+```
+*(Note: in `0.1.2-beta1` the `.deb` asks for Ubuntu 24.04's `t64` Qt package names and fails on Ubuntu/Pop!_OS 26.04 – use Option A there until `0.1.3`, where this is already fixed on `main`.)*
 
-> ⚠️ **Untested beta.** The Windows build compiles and passes all automatic tests, but nobody has run it in OBS yet. The new reading of the camera automation (focus, exposure, white balance) has never run against a real camera. Please [tell us](https://github.com/Avacon00/camera-fps-meter/issues) whether it works for you.
+### 3. Arch Linux / CachyOS / Manjaro / EndeavourOS
 
-Needs: Windows 10 or 11 (64-bit), OBS Studio 33 (64-bit).
+> ⚠️ **Untested on a live Arch / CachyOS install** – the install paths and binary compatibility are verified, please [let us know](https://github.com/Avacon00/camera-fps-meter/issues) how it runs on your setup.
 
-1. Close OBS.
-2. Download `camera-fps-meter-0.1.2-windows-x64.zip` from the release.
-3. Unpack the ZIP into `C:\ProgramData\obs-studio\plugins\`. Windows may ask for administrator rights.
-   Afterwards this file must exist:
-   ```
-   C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
-   ```
-   (`C:\ProgramData` is hidden in Explorer – type the path into the address bar.)
-4. Start OBS, then continue with [First steps](#first-steps).
+**What you need (even on a fresh Arch / CachyOS install):**
+- Native **OBS Studio 33+** via `pacman` (**not Flatpak**):
+  ```sh
+  sudo pacman -S obs-studio
+  ```
+  This automatically installs `qt6-base` and all required libraries – no extra runtimes needed.
 
-**Uninstall:** delete the folder `C:\ProgramData\obs-studio\plugins\camera-fps-meter`.
+**Option A – Quick per-user install from the pre-built `.tar.xz` (no `sudo` needed):**
+```sh
+tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
+cd camera-fps-meter-0.1.2-linux-x86_64
+./install.sh
+```
+Installs to `~/.local/share/obs-studio/plugins/camera-fps-meter/` and checks all shared libraries via `ldd`.
 
-On Windows the dock shows focus, exposure and white balance (automatic or manual) of DirectShow cameras. This readout is new and has never run against a real camera; the exposure time in ms is Linux-only. Everything else works the same.
+**Option B – Native `pacman` package via `PKGBUILD` ([packaging/arch/PKGBUILD](packaging/arch/PKGBUILD)):**
+```sh
+sudo pacman -S --needed base-devel git cmake ninja simde obs-studio qt6-base
+git clone https://github.com/Avacon00/camera-fps-meter.git
+cd camera-fps-meter/packaging/arch
+makepkg -si
+```
+Builds the plugin, runs all 53 automatic tests and installs cleanly via `pacman` to `/usr/lib/obs-modules/plugins/` (remove anytime with `sudo pacman -R camera-fps-meter`).
 
 ### First steps
 
