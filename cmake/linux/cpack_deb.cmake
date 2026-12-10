@@ -36,13 +36,15 @@ if(CPACK_GENERATOR STREQUAL "DEB" AND CPACK_INSTALL_CMAKE_PROJECTS)
       # libqt6core6t64 kept the t64 name in Ubuntu 26.04; other Qt 6 modules dropped t64.
       string(REGEX REPLACE "libqt6core6(t64)? \\(([^)]+)\\)" "__CFM_QTCORE__ (\\2)" _cfm_deps "${_cfm_deps}")
       string(
-        REGEX REPLACE "libqt6([a-z0-9-]+)6(t64)? \\(([^)]+)\\)"
+        REGEX REPLACE
+        "libqt6([a-z0-9-]+)6(t64)? \\(([^)]+)\\)"
         "libqt6\\16 (\\3) | libqt6\\16t64 (\\3)"
         _cfm_deps
         "${_cfm_deps}"
       )
       string(
-        REGEX REPLACE "__CFM_QTCORE__ \\(([^)]+)\\)"
+        REGEX REPLACE
+        "__CFM_QTCORE__ \\(([^)]+)\\)"
         "libqt6core6t64 (\\1) | libqt6core6 (\\1)"
         _cfm_deps
         "${_cfm_deps}"
