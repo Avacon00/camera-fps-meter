@@ -8,7 +8,7 @@
 ![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
 ![Linux](https://img.shields.io/badge/Linux-getestet-2ea44f)
 ![Windows](https://img.shields.io/badge/Windows%2010%2F11-ungetestete%20Beta-yellow)
-![Stand](https://img.shields.io/badge/Stand-Beta%200.1.1--beta1-orange)
+![Stand](https://img.shields.io/badge/Stand-Beta%200.1.2--beta1-orange)
 
 [English](README.md) · **Deutsch**
 
@@ -94,17 +94,17 @@ Der Hinweis des Plugins sagte „etwa 24 ms“ – bevor wir die Einstellung ang
 
 ## Installation
 
-Fertige Dateien hängen am [Release 0.1.1-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.1-beta1). Du brauchst **OBS Studio 33** (64 Bit).
+Fertige Dateien hängen am [Release 0.1.2-beta1](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.2-beta1). Du brauchst **OBS Studio 33** (64 Bit).
 
 ### Linux
 
 Voraussetzungen: OBS Studio 33 als Paket der Distribution (**nicht Flatpak**), x86_64, Qt ≥ 6.4, glibc ≥ 2.34 (Ubuntu 24.04, Debian 13, Fedora 40 oder neuer und vergleichbare Distributionen).
 
-1. `camera-fps-meter-0.1.1-linux-x86_64.tar.xz` vom Release herunterladen.
+1. `camera-fps-meter-0.1.2-linux-x86_64.tar.xz` vom Release herunterladen.
 2. Entpacken und das Installationsskript starten – Root-Rechte sind nicht nötig:
    ```sh
-   tar xJf camera-fps-meter-0.1.1-linux-x86_64.tar.xz
-   cd camera-fps-meter-0.1.1-linux-x86_64
+   tar xJf camera-fps-meter-0.1.2-linux-x86_64.tar.xz
+   cd camera-fps-meter-0.1.2-linux-x86_64
    ./install.sh
    ```
    Das kopiert das Plugin nach `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
@@ -121,7 +121,7 @@ Voraussetzungen: OBS Studio 33 als Paket der Distribution (**nicht Flatpak**), x
 Voraussetzungen: Windows 10 oder 11 (64 Bit), OBS Studio 33 (64 Bit).
 
 1. OBS schließen.
-2. `camera-fps-meter-0.1.1-windows-x64.zip` vom Release herunterladen.
+2. `camera-fps-meter-0.1.2-windows-x64.zip` vom Release herunterladen.
 3. Das ZIP nach `C:\ProgramData\obs-studio\plugins\` entpacken. Windows fragt eventuell nach Administratorrechten.
    Danach muss diese Datei existieren:
    ```
