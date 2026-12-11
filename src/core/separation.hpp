@@ -17,7 +17,7 @@ struct Separation {
 // Wert an Position q (0..1) einer aufsteigend sortierten, nicht leeren Liste.
 double quantile_sorted(const std::vector<double> &sorted, double q);
 
-// Port von trennschwelle() aus kameratest.py.
+// Sucht eine Trennschwelle zwischen Wiederholungen und neuen Bildern.
 // diffs: mittlere Helligkeitsunterschiede zum jeweils vorherigen Bild.
 // noise_limit: Unterschiede darüber gelten nie sicher als Wiederholung.
 Separation find_separation(const std::vector<double> &diffs, double noise_limit = 0.5);

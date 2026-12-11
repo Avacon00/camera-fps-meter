@@ -1,13 +1,8 @@
 build_*/
-kameratest/kameratest-ergebnisse/
 *.lock.json
 .cache/
 compile_commands.json
 __pycache__/
-
-# Lokale Arbeitsanweisungen (nicht öffentlich)
-dist/
-
-# Abhängigkeiten und Pakete aus dem Build
 .deps/
+dist/
 release/

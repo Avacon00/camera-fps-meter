@@ -1,6 +1,6 @@
-// Dock "Camera FPS Meter" nach design/Dock.dc.html: Status mit Symbol, neue Bilder pro Sekunde, Soll/Geliefert/Neu,
+// Dock "Camera FPS Meter": Status mit Symbol, neue Bilder pro Sekunde, Soll/Geliefert/Neu,
 // Streifen der letzten Sekunde, Verlauf, Hinweis, Soll-Wahl und Aufzeichnung.
-// Farben und Maße nach DESIGN.md (ruhig, matt, keine Verläufe, keine Leuchteffekte). Akzentfarben nur in Symbolen
+// Ruhige, matte Farbpalette ohne Verläufe oder Leuchteffekte; Akzentfarben nur in Symbolen
 // und Formen, nie als Textfarbe.
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "dock.h"
