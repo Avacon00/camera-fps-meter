@@ -2,252 +2,233 @@
 
 # Camera FPS Meter
 
-**See how many frames your camera *really* delivers – live, inside OBS.**
+**See how many frames your camera *really* delivers – live, inside OBS Studio 33+.**
 
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-![OBS Studio 33](https://img.shields.io/badge/OBS%20Studio-33-302E31)
+![OBS Studio 33+](https://img.shields.io/badge/OBS%20Studio-33%2B-302E31)
 ![Linux](https://img.shields.io/badge/Linux-tested-2ea44f)
 ![Windows](https://img.shields.io/badge/Windows%2010%2F11-untested%20beta-yellow)
-![Status](https://img.shields.io/badge/status-beta%200.1.3--beta1-orange)
+[![Release 0.1.3-beta1](https://img.shields.io/badge/release-0.1.3--beta1-orange)](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.3-beta1)
 
 **English** · [Deutsch](README.de.md)
 
+[Download & Install](#install) · [Dock Tour](#what-you-see-in-the-dock) · [Why Low Light Drops FPS](#exposure-the-usual-suspect) · [3-Step OBS Setup](#first-steps-in-obs) · [Troubleshooting](#troubleshooting) · [How It Works](#how-it-works) · [Build](#build-from-source)
+
+<br>
+
+**No Python or extra tools** · **Never alters your video (~10 µs/frame)** · **Says `"?"` instead of guessing**
+
 <table>
 <tr>
-<td align="center"><img src="docs/images/dock-ok-en.png" width="300" alt="Dock showing a smooth 60 FPS camera"><br><sub>Smooth: 60 new frames per second</sub></td>
-<td align="center"><img src="docs/images/dock-drop-en.png" width="300" alt="Dock showing a drop to 41 FPS with an alert"><br><sub>Drop: OBS says 60, the camera delivers 41</sub></td>
+<td align="center"><img src="docs/images/dock-ok-en.png" width="305" alt="Dock showing a smooth 60 FPS camera"><br><sub><b>Smooth:</b> 60 delivered · 60 new frames/s</sub></td>
+<td align="center"><img src="docs/images/dock-drop-en.png" width="305" alt="Dock showing a drop to 40 FPS with a persistent drop alert"><br><sub><b>Drop caught:</b> OBS still outputs 60, the camera dropped to 40</sub></td>
 </tr>
 </table>
 
-<sub>Both screenshots are the real dock, rendered with recordings from a 1080p60 USB webcam.</sub>
+<sub>Real dock widget rendered with frame-by-frame recordings from a 1080p60 USB webcam.</sub>
 
 </div>
+
+---
 
 ## Why this exists
 
-Your OBS says **60 FPS**. Your stream still looks choppy. What happened?
+Your OBS status bar says **60 FPS**. Your facecam still looks choppy. What happened?
 
-Many cameras quietly drop to **40 or even 30 frames per second** when the light gets dim – the exposure time grows longer than one frame, so the camera simply skips pictures. OBS keeps showing the *output* rate (60), and nothing tells you that the camera feeds it fewer pictures. Other sources do the opposite: they **repeat** the last picture to fill the rate, so "60 FPS" can hide only 30 real ones.
+Many webcams quietly drop to **40 or 30 frames per second** as soon as the room gets dim: the exposure time grows longer than one frame tick, so the camera simply skips pictures. OBS keeps showing its own *canvas output* rate (60), and nothing warns you that the camera feeds it fewer frames. Capture cards and mirrorless cameras often do the opposite: they **repeat** the previous picture to pad a 30 fps camera out to a 60 fps HDMI signal.
 
-**Camera FPS Meter** looks at every frame that arrives and tells you the truth:
+**Camera FPS Meter** inspects every arriving frame and separates the two numbers that matter:
 
 <div align="center">
-<img src="docs/images/delivered-vs-new.svg" width="720" alt="Three examples: a healthy camera, a source that repeats frames, a camera that drops frames">
+<img src="docs/images/delivered-vs-new.svg" width="720" alt="Three examples: a healthy camera (60/60), a source that repeats frames (60/30), a camera that drops frames (40/40)">
 </div>
 
-- **Delivered** – how many frames per second arrive from the source.
-- **New** – how many of them contain a *new* picture. Repeated frames are recognized and not counted.
+- **Delivered** – how many frames per second arrive from the camera or capture card.
+- **New** – how many of those frames actually contain a *new* picture (duplicates are detected and not counted).
+
+---
 
 ## What you see in the dock
 
 <table>
 <tr>
-<td width="330"><img src="docs/images/dock-automation-en.png" width="320" alt="The Camera FPS Meter dock"></td>
+<td width="365"><img src="docs/images/dock-automation-en.png" width="355" alt="The Camera FPS Meter dock with numbered callouts 1 to 8"></td>
 <td valign="top">
 
-1. **Traffic light and status** – green (≥ 95 % of your target), yellow (≥ 75 %), red below. A short hold time stops flickering at the borders.
-2. **Big number** – new frames per second. If the plugin cannot tell repeats from new frames reliably (e.g. a perfectly still picture), it shows a **range or a "?"** instead of guessing.
-3. **Target / Delivered / New** – the target defaults to the OBS output rate. Pick another one or press *Use current value as target*.
-4. **Frame strip** – the last second, one bar per tick: tall = new, short = repeat, outline = gap.
-5. **History** – the last 30 seconds, the target as a dashed line.
-6. **Hint** – phrased as a *guess*, never as a fact. It also tells you when everything is fine.
-7. **Camera automation** – whether focus, exposure and white balance are manual or automatic (Linux: V4L2 cameras; Windows: DirectShow cameras, see [Limitations](#limitations)).
-8. **Controls** – target rate, take over the measured value, **turn the measurement off completely**, start a CSV recording.
+1. **Traffic light & status** – green (≥ 95 % of target), yellow (≥ 75 %), red below. A 1-second hold time prevents flicker on border values.
+2. **Big number** – truly *new* frames per second. If duplicates and new frames cannot be separated cleanly (e.g. a completely still scene), it shows **`?`** and a range instead of inventing a number.
+3. **Target / Delivered / New** – side by side. Target defaults to your OBS video output rate.
+4. **Frame strip** – the last second, one bar per target tick: tall = new frame, short = repeat, outline = missing frame (gap).
+5. **30-second history** – live curve against your target (dashed line).
+6. **Cause hint** – phrased honestly as a *guess* unless measured camera exposure proves the cause.
+7. **Camera automation** – read-only check showing whether focus, exposure and white balance are on `Manual` or `Automatic` (Linux: V4L2; Windows: DirectShow – see [Limitations](#limitations--help-wanted)).
+8. **Controls** – override target FPS, adopt the current reading in one click, **turn measurement completely off**, or record diagnostic CSVs.
 
 </td>
 </tr>
 </table>
 
-The dock follows the OBS theme – dark and light:
+The dock adapts automatically to dark and light OBS themes:
 
-<div align="center"><img src="docs/images/dock-ok-light-en.png" width="240" alt="The dock in a light theme"></div>
+<div align="center"><img src="docs/images/dock-ok-light-en.png" width="250" alt="The dock in a light OBS theme"></div>
 
-### Drop alerts
+### Persistent drop alerts
 
-When the rate falls from "fine" to "below target", the whole dock frame changes color and a message with the time stays until you dismiss it – so you notice even if you were not looking.
+If your camera drops from "smooth" to "below target" mid-stream, the dock border lights up and a timestamped banner stays visible until you dismiss it – so you still catch temporary drops after looking back at OBS.
 
 ### Exposure: the usual suspect
 
-A camera cannot expose a frame longer than the time between two frames. At 60 FPS that is **1000 ÷ 60 = 16.7 ms**. If the exposure time (manual, or chosen by the camera's automatic mode in low light) is longer, the camera drops to 40 FPS or less.
+<div align="center">
+<img src="docs/images/exposure-budget.svg" width="720" alt="Timeline chart comparing 14.9 ms, 23.8 ms and 33.3 ms exposure times against the 16.7 ms frame budget at 60 FPS">
+</div>
 
-On Linux with V4L2 cameras the plugin reads the exposure time (read-only) and compares it with your target:
+A camera cannot finish a frame faster than its exposure time. At 60 FPS, each tick is **1000 ÷ 60 = 16.7 ms**. Whenever manual exposure – or auto-exposure in a dim room – exceeds 16.7 ms, the camera misses ticks and drops to ~40 or 30 FPS.
 
-| What the plugin finds | What it tells you |
+On **Linux (V4L2)** the plugin reads the exposure setting (read-only) and checks whether it fits into one target frame:
+
+| What the plugin detects | What the dock tells you |
 |---|---|
-| Manual exposure **longer** than one frame | "Exposure time too long: 23.8 ms, at most 16.7 ms allowed" |
-| Manual exposure fits, but the rate is low | "Exposure time is not the cause" – look at image processing, USB, the target |
-| Exposure on **automatic** and the rate is low | A guess: the camera lengthens the exposure itself in the dark – set it to manual |
-| Cannot be read (macOS, PipeWire, capture cards …) | The general guess "exposure too long" |
+| Manual exposure **longer** than one frame tick | *"Exposure time too long: 23.8 ms, at most 16.7 ms allowed"* |
+| Manual exposure fits, yet FPS is still low | *"Exposure time is not the cause"* → check USB bandwidth, hub, format, camera DSP |
+| Exposure on **Automatic** while FPS is low | Guess: auto-exposure lengthens shutter time in low light → switch exposure to manual |
+| Not readable (capture cards, PipeWire, macOS …) | General exposure/light guess based on the measured frame gap |
 
-On Windows the plugin reads only whether focus, exposure and white balance are on automatic or manual. It does not show the exposure time in milliseconds: DirectShow reports it only in steps of powers of two, which is too coarse to say whether it fits your target. You still get the "exposure is on automatic" hint.
+On **Windows (DirectShow)** the plugin reads whether focus, exposure and white balance are on `Automatic` or `Manual`. It intentionally omits the millisecond value because DirectShow reports exposure only in coarse power-of-two steps (`log2` seconds), which could falsely judge a 20 ms exposure as "fits 16.7 ms".
 
-### A real example
+**Real measurement on a 1080p60 USB webcam** (focus, exposure mode and white balance all set to manual; only exposure time changed):
 
-Measured with a 1080p60 USB webcam. Focus, exposure mode and white balance were on manual; only the exposure time was changed:
+| Manual exposure setting | Truly new frames / s | Dock verdict |
+|---|---|---|
+| `23.8 ms` | **42** | Red – *"about 24 ms"* (predicted before checking `v4l2-ctl`) |
+| `14.9 ms` | **59.4** (58 s average) | Green – smooth |
 
-| Exposure time | New frames per second |
-|---|---|
-| 23.8 ms | **42** |
-| 14.9 ms | **59.4** (average over 58 s) |
-
-The plugin's own hint said "about 24 ms" – before we looked at the setting.
+---
 
 ## Install
 
-Ready-made files are attached to the [0.1.3-beta1 release](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.3-beta1). You need **OBS Studio 33 or newer** (64-bit; OBS 32 and older are not supported).
+All ready-made packages are attached to **[Release `0.1.3-beta1`](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.3-beta1)**.
 
-> **No Python, FFmpeg or background scripts required.** The plugin is a single self-contained native binary. Pick your system below – each download package also includes a plain-text offline guide (`ANLEITUNG-WINDOWS.txt` / `ANLEITUNG-LINUX.txt`, German & English).
+| Your system | Download file | Install | Status |
+|---|---|---|---|
+| **[1. Windows 10 / 11 (64-bit)](#1-windows-10--11)** | `camera-fps-meter-0.1.3-windows-x64.zip` | Extract ZIP → double-click `install.bat` | ⚠️ Untested beta |
+| **[2. Ubuntu / Pop!_OS / Debian / Mint](#2-ubuntu--pop_os--debian--linux-mint)** | `camera-fps-meter-0.1.3-linux-x86_64.tar.xz` *(or `.deb`)* | `./install.sh` *(no root)* or `sudo apt install ./*.deb` | ✅ Tested (OBS 33.0.2) |
+| **[3. Arch Linux / CachyOS / Manjaro](#3-arch-linux--cachyos--manjaro--endeavouros)** | `camera-fps-meter-0.1.3-linux-x86_64.tar.xz` *(or `PKGBUILD`)* | `./install.sh` *(no root)* or `makepkg -si` | ⚠️ Paths verified, live test open |
+
+> [!IMPORTANT]
+> **Requires OBS Studio 33 or newer (64-bit).** OBS 32 and older use a different plugin loader path and are not supported. **No Python, FFmpeg or extra background tools are needed** – every archive is self-contained and includes an offline guide (`ANLEITUNG-WINDOWS.txt` / `ANLEITUNG-LINUX.txt`, English & German).
+
+---
 
 ### 1. Windows 10 / 11
 
-> ⚠️ **Untested beta.** The Windows build compiles and passes all automatic tests in CI, but nobody has run it in OBS yet. The reading of the camera automation (focus, exposure, white balance) has never run against a real camera. Please [tell us](https://github.com/Avacon00/camera-fps-meter/issues) whether it works for you.
+> [!WARNING]
+> **Untested beta.** The Windows binary compiles with zero warnings under MSVC and passes all 53 core tests in CI, but has not been run inside OBS on Windows yet (including the new DirectShow camera-automation readout). Please [open an issue](https://github.com/Avacon00/camera-fps-meter/issues) and tell us how it behaves on your PC!
 
-**What you need (even on a brand-new Windows install):**
-- **Windows 10 or 11 (64-bit)** and **OBS Studio 33+** (64-bit).
-- **Microsoft Visual C++ 2015–2022 Redistributable (x64):** if you installed OBS with the standard OBS installer, **you already have this**. Only if you are on a fresh Windows install *and* run OBS from a portable ZIP, install [`vc_redist.x64.exe` directly from Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe) once (`install.bat` checks this automatically for you).
+**Fresh Windows checklist:**
+- **OBS Studio 33+** (64-bit) from [obsproject.com](https://obsproject.com/download).
+- **Microsoft Visual C++ 2015–2022 Redistributable (x64):** if you installed OBS with the normal OBS installer, **you already have it**. Only if you run OBS from a portable ZIP on a brand-new Windows install, install [`vc_redist.x64.exe` from Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe) once (`install.bat` checks for it automatically and offers the link if missing).
 
-**Step-by-step install:**
+**Recommended install (`install.bat`):**
 1. Close OBS Studio.
-2. Download `camera-fps-meter-0.1.3-windows-x64.zip` from the release.
-3. **Extract the entire ZIP first:** right-click the ZIP in Windows Explorer → **Extract All…** → **Extract** *(do not start scripts directly inside Explorer's unextracted ZIP preview)*.
-4. **Recommended (`install.bat`):** open the extracted folder and double-click **`install.bat`**. Click *Yes* when Windows asks for administrator rights – it checks that OBS is closed and that the Visual C++ runtime is present, then copies the plugin to `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`.
-   **Manual alternative:** paste `C:\ProgramData\obs-studio\plugins` into the Explorer address bar (`C:\ProgramData` is hidden by default) and copy the `camera-fps-meter` folder into it so this file exists:
-   ```
+2. Download `camera-fps-meter-0.1.3-windows-x64.zip` from the [release page](https://github.com/Avacon00/camera-fps-meter/releases/tag/0.1.3-beta1).
+3. **Right-click the ZIP → Extract All… → Extract** *(do not run `install.bat` directly inside Windows Explorer's unextracted ZIP preview)*.
+4. Open the extracted folder and double-click **`install.bat`**. Confirm the Windows administrator prompt with **Yes** – the script verifies that OBS is closed, checks the Visual C++ runtime, and installs to `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`.
+5. Start OBS and follow **[First steps in OBS](#first-steps-in-obs)**.
+6. **Uninstall:** close OBS and double-click `uninstall.bat`.
+
+<details>
+<summary><b>Manual install (without script) &amp; Portable OBS</b></summary>
+
+1. Close OBS Studio.
+2. Paste `C:\ProgramData\obs-studio\plugins` into the Windows Explorer address bar and press Enter (`C:\ProgramData` is hidden by default; create `obs-studio\plugins` if needed).
+3. Copy the `camera-fps-meter` folder from the ZIP into it so this file exists:
+   ```text
    C:\ProgramData\obs-studio\plugins\camera-fps-meter\bin\64bit\camera-fps-meter.dll
    ```
-5. Start OBS, then continue with [First steps](#first-steps).
+4. **Portable OBS (`--portable` / `portable_mode.txt`):** portable OBS does not scan `C:\ProgramData`. Copy `camera-fps-meter\bin\64bit\camera-fps-meter.dll` to `<OBS-folder>\obs-plugins\64bit\` and the contents of `camera-fps-meter\data\` to `<OBS-folder>\data\obs-plugins\camera-fps-meter\`.
 
-**Uninstall:** close OBS and double-click `uninstall.bat` (or delete `C:\ProgramData\obs-studio\plugins\camera-fps-meter`).
+</details>
 
-On Windows the dock shows focus, exposure and white balance (automatic or manual) of DirectShow cameras. This readout is new and has never run against a real camera; the exposure time in ms is Linux-only. Everything else works the same.
+---
 
 ### 2. Ubuntu / Pop!_OS / Debian / Linux Mint
 
-**What you need:**
-- **OBS Studio 33+** as a **native system package** (`apt` / official PPA `ppa:obsproject/obs-studio`) on x86_64, Qt ≥ 6.4, glibc ≥ 2.34.
-- **Do NOT use Flatpak OBS** from the Software Center / Pop!_Shop: Flatpak runs OBS inside a sandbox that ignores normal plugins. Nothing else (no Python, no extra runtimes) is needed – the native `obs-studio` package already pulls in Qt 6.
+**Fresh system checklist:**
+- **OBS Studio 33+** installed as a **native distro/PPA package** (`ppa:obsproject/obs-studio`), x86_64, Qt ≥ 6.4, glibc ≥ 2.34.
+- **Do NOT use Flatpak OBS** from Pop!_Shop / Software Center: Flatpak runs OBS inside a sandbox that ignores standard plugin paths (`install.sh` detects Flatpak automatically and warns you). No extra runtimes needed – `obs-studio` already pulls in Qt 6.
 
-**Option A – Recommended (for your user account, no root/`sudo` needed):**
-1. Download `camera-fps-meter-0.1.3-linux-x86_64.tar.xz` from the release.
-2. Unpack it and run the installer (checks for Flatpak, OBS version and shared libraries automatically):
-   ```sh
-   tar xJf camera-fps-meter-0.1.3-linux-x86_64.tar.xz
-   cd camera-fps-meter-0.1.3-linux-x86_64
-   ./install.sh
-   ```
-   This copies the plugin to `~/.local/share/obs-studio/plugins/camera-fps-meter/`.
-3. Restart OBS, then continue with [First steps](#first-steps).
-4. **Uninstall:** `./uninstall.sh` or `rm -rf ~/.local/share/obs-studio/plugins/camera-fps-meter`
+**Option A – Recommended (per-user install, no `sudo` needed):**
+```sh
+tar xJf camera-fps-meter-0.1.3-linux-x86_64.tar.xz
+cd camera-fps-meter-0.1.3-linux-x86_64
+./install.sh          # checks Flatpak, OBS >= 33 & shared libraries; installs to ~/.local/share/obs-studio/plugins/camera-fps-meter
+```
+Restart OBS, then continue with **[First steps in OBS](#first-steps-in-obs)**. Remove anytime via `./uninstall.sh`.
 
-> The old location `~/.config/obs-studio/plugins/<name>/bin/64bit` is marked *legacy* in OBS 33 and will stop working in a later version. Use the path above.
-
-**Option B – System-wide `.deb` package:**
+**Option B – System-wide `.deb` package (Ubuntu 26.04, Pop!_OS 26.04, Debian 13+):**
 ```sh
 sudo apt install ./camera-fps-meter-0.1.3-x86_64-linux-gnu.deb
 ```
 
+---
+
 ### 3. Arch Linux / CachyOS / Manjaro / EndeavourOS
 
-> ⚠️ **Untested on a live Arch / CachyOS install** – the install paths and binary compatibility are verified, please [let us know](https://github.com/Avacon00/camera-fps-meter/issues) how it runs on your setup.
+> [!NOTE]
+> Install paths (`/usr/lib/obs-modules/plugins`) and binary compatibility are verified, but nobody has reported a live Arch / CachyOS run yet – [feedback welcome](https://github.com/Avacon00/camera-fps-meter/issues)!
 
-**What you need (even on a fresh Arch / CachyOS install):**
-- Native **OBS Studio 33+** via `pacman` (**not Flatpak**):
+**Fresh Arch / CachyOS checklist:**
+- Install native **OBS Studio 33+** via `pacman` (**not Flatpak**):
   ```sh
   sudo pacman -S obs-studio
   ```
-  This automatically installs `qt6-base` and all required libraries – no extra runtimes needed.
+  This automatically pulls in `qt6-base` and all required libraries.
 
-**Option A – Quick per-user install from the pre-built `.tar.xz` (no `sudo` needed):**
+**Option A – Quick per-user install from `.tar.xz` (no `sudo`):**
 ```sh
 tar xJf camera-fps-meter-0.1.3-linux-x86_64.tar.xz
 cd camera-fps-meter-0.1.3-linux-x86_64
 ./install.sh
 ```
-Installs to `~/.local/share/obs-studio/plugins/camera-fps-meter/` and checks all shared libraries via `ldd`.
 
-**Option B – Native `pacman` package via `PKGBUILD` ([packaging/arch/PKGBUILD](packaging/arch/PKGBUILD)):**
+**Option B – Native `pacman` package via [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD):**
 ```sh
 sudo pacman -S --needed base-devel git cmake ninja simde obs-studio qt6-base
 git clone https://github.com/Avacon00/camera-fps-meter.git
 cd camera-fps-meter/packaging/arch
-makepkg -si
-```
-Builds the plugin, runs all 53 automatic tests and installs cleanly via `pacman` to `/usr/lib/obs-modules/plugins/` (remove anytime with `sudo pacman -R camera-fps-meter`).
-
-### First steps
-
-1. Right-click your camera source → **Filters** → **Audio/Video Filters** → **+** → **Camera FPS Meter**.
-2. Open the dock from the **Docks** menu → *Camera FPS Meter*.
-
-**The filter or the dock does not appear?** Look in **Help → Log Files → View Current Log** for lines with `camera-fps-meter`. They tell you whether OBS found and loaded the plugin – please include them in a bug report.
-
-## Build
-
-You only need this if you want to change the code or if the ready-made file does not run on your system.
-
-### Linux
-
-Tested on Ubuntu 24.04. Needs CMake ≥ 3.28, Ninja, a C++17 compiler, Qt 6 (Widgets), SIMDe and the OBS development files (`libobs`, `obs-frontend-api`).
-
-**1. Install the build dependencies** (Ubuntu 24.04 / Debian-based):
-
-```sh
-sudo apt install build-essential cmake ninja-build git pkg-config \
-                 qt6-base-dev libgl1-mesa-dev libsimde-dev libobs-dev
+makepkg -si           # runs all 53 tests and installs via pacman (remove with: sudo pacman -R camera-fps-meter)
 ```
 
-- If you installed OBS from the official PPA (`ppa:obsproject/obs-studio`), its `obs-studio` package already contains the development files – leave out `libobs-dev`.
-- A plugin built against older OBS headers (e.g. OBS 30 from the Ubuntu archive) also runs in newer OBS versions. The other way round does not work.
-- Other distributions (not tested, package names may differ): Fedora `gcc-c++ cmake ninja-build qt6-qtbase-devel simde-devel obs-studio-devel`, Arch `base-devel cmake ninja qt6-base simde obs-studio`.
+---
 
-**2. Build, test and install:**
+## First steps in OBS
 
-```sh
-git clone https://github.com/Avacon00/camera-fps-meter.git
-cd camera-fps-meter
-cmake --preset ubuntu-x86_64
-cmake --build build_x86_64
-ctest --test-dir build_x86_64        # automatic tests
-tools/install-user.sh                # copies to ~/.local/share/obs-studio/plugins/camera-fps-meter
-```
+<div align="center">
+<img src="docs/images/first-steps.svg" width="720" alt="Three-step visual guide: 1. Run installer, 2. Add Camera FPS Meter under top Audio/Video Filters (not Effect Filters), 3. Open Docks menu">
+</div>
 
-`tools/package-linux-user.sh` packs the build into the same `.tar.xz` as on the release page.
+1. **Add the filter to your camera:** Right-click your camera / video capture source → **Filters** → in the **top** list (**Audio/Video Filters**, *not* the bottom Effect Filters list!) click **`+`** → **Camera FPS Meter**.
+2. **Open the dock:** In OBS's top menu bar click **Docks** → **Camera FPS Meter** and drag it wherever you like in your layout.
+3. **Lock your target rate:** Turn on your normal stream lighting and click **Use current value as target** once (useful if your camera intentionally runs at 30 or 50 FPS inside a 60 FPS OBS canvas).
 
-### Windows 10/11
+> [!TIP]
+> Make sure your OBS video output rate (*Settings → Video → Common FPS Values*) is **at least as high** as your camera's frame rate (e.g. OBS at 60 FPS for a 60 FPS camera), because OBS delivers at most one async frame per output tick to filters.
 
-Needs (all free):
+---
 
-| Tool | Notes |
+## Troubleshooting
+
+| Symptom | Cause & quick fix |
 |---|---|
-| [Visual Studio 2022](https://visualstudio.microsoft.com/vs/community/) (Community is enough) | In the installer pick the workload **Desktop development with C++** and, under *Individual components*, **Windows 11 SDK (10.0.22621.0)** – this SDK is required, also on Windows 10. |
-| [CMake](https://cmake.org/download/) ≥ 3.28 | Tick *Add CMake to the PATH* during setup. |
-| [Git for Windows](https://git-scm.com/download/win) | |
+| *"Camera FPS Meter" is missing when I click `+` in Filters* | Click **`+`** in the **top** box (**Audio/Video Filters**), not the bottom *Effect Filters* box. Also make sure the source is an async camera / video capture device (not Game Capture or Display Capture). |
+| *Neither the filter nor the dock entry shows up after restarting OBS* | 1) Check **Help → About**: you need **OBS Studio 33+**. 2) On Linux, make sure you launched the native `obs` package, **not Flatpak OBS**. 3) On Windows, if you use `portable_mode`, see the *Portable OBS* note under Windows install. |
+| *`install.bat` says plugin files were not found* | You double-clicked `install.bat` inside Windows Explorer's unextracted ZIP preview. Right-click the `.zip` → **Extract All…** first, then run `install.bat` from the extracted folder. |
+| *Fresh Windows + portable OBS: plugin still fails to load* | Install Microsoft's official [`vc_redist.x64.exe`](https://aka.ms/vs/17/release/vc_redist.x64.exe) (Visual C++ 2015–2022 Redistributable x64) and restart OBS. |
+| *The big number shows `?` ("unsure") instead of FPS* | The image is almost completely motionless (e.g. lens cap on or static frame), so noise and repeated frames look identical. Wave your hand in front of the camera – the live FPS appears within a second. |
 
-You do **not** need to install OBS, Qt or other libraries yourself: the first `cmake --preset` downloads the OBS 33.0.2 sources and the matching pre-built dependencies (versions and checksums in `buildspec.json`) into the `.deps` folder and builds `libobs`. That takes 10–30 minutes and a few GB of disk space once; later builds are fast.
+Still stuck? Open **Help → Log Files → View Current Log** in OBS, search for `camera-fps-meter`, and attach those lines (plus a CSV recording if the dock loads) to a [GitHub Issue](https://github.com/Avacon00/camera-fps-meter/issues).
 
-In a normal **PowerShell** window:
-
-```powershell
-git clone https://github.com/Avacon00/camera-fps-meter.git
-cd camera-fps-meter
-cmake --preset windows-x64
-cmake --build --preset windows-x64
-ctest --test-dir build_x64 -C RelWithDebInfo     # automatic tests
-```
-
-**Install** – in a PowerShell window started *as administrator*, with OBS closed:
-
-```powershell
-cmake --install build_x64 --config RelWithDebInfo
-```
-
-This installs to `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`, the same place as the ZIP.
-
-**Common problems**
-
-- *“… but no Windows SDK with that version was found”* → install that SDK with the Visual Studio Installer (see table).
-- *“Could not create named generator Visual Studio 17 2022”* → the C++ workload of Visual Studio 2022 is missing.
-- *Download errors during the first `cmake --preset`* → check the internet connection / proxy, delete the `.deps` folder and run it again.
+---
 
 ## How it works
 
@@ -255,49 +236,101 @@ This installs to `C:\ProgramData\obs-studio\plugins\camera-fps-meter\`, the same
 <img src="docs/images/how-it-works.svg" width="720" alt="Pipeline: camera, OBS source, Camera FPS Meter filter, measuring core, dock / CSV / log">
 </div>
 
-- The filter sits on the camera source and compares a small **brightness grid (96 × 54 points)** of every frame with the previous one. It never changes the video.
-- Frames that differ too little count as **repeats**. The threshold is not a fixed number: it is learned from the running camera (noise differs a lot between cameras), and if the data does not separate cleanly the plugin says **unsure**.
-- **Arrival time** (not the source timestamp) is the time base, because timestamps are not reliable on every camera.
-- The measuring core is plain C++ without any OBS dependency and has automatic tests, including real recordings.
-- Cost: about **10 µs per frame** inside OBS (roughly 0.06 % of one CPU core at 60 FPS). The camera automation readout runs in a background thread, every 15 seconds.
+- **Non-invasive filter:** compares a tiny **96 × 54 brightness grid** of each frame against the previous frame and returns the video frame untouched.
+- **Adaptive duplicate threshold:** noise differs wildly across MJPEG webcams and capture cards, so the threshold is learned live from the incoming stream instead of hardcoded. If repeats and new frames overlap, the plugin reports **unsure** rather than guessing.
+- **Arrival-time clock:** uses monotonic arrival timestamps inside OBS because hardware/driver timestamps are missing or erratic on several camera stacks (e.g. PipeWire).
+- **Negligible CPU load:** roughly **10 µs per 1080p frame** (~0.06 % of one CPU core at 60 FPS). Camera-control polling runs in a background thread every 15 seconds and stops completely when you click *Turn measurement off*.
 
-### Is it accurate?
+### Verified accuracy (`tools/gegenprobe.py`)
 
-`tools/gegenprobe.py` is an independent counter-test. It plays videos with **known truth** in a separate OBS instance and compares:
+An automated counter-test feeds 6 synthetic MJPEG videos with **known ground truth** into an isolated OBS 33.0.2 instance and checks the plugin's output:
 
-| Test source (delivered / new) | Plugin says | Verdict |
+| Test video (delivered / truly new) | Plugin reading | Result |
 |---|---|---|
-| 60 / 60 | 60.0 / 60.0 | ✅ |
-| 60 / 30 (30 fps repeated into 60) | 60.0 / 30.0 | ✅ |
-| 60 / 24 (24 fps repeated into 60) | 60.0 / 24.0 | ✅ |
-| 60 / 30 with noise on every frame | 60.0 / 30.0 | ✅ |
-| 40 / 40 | 40.0 / 40.0 | ✅ |
-| 60 / 60 but a nearly still picture | "unsure", range 0–60 (contains the truth) | ✅ honest |
+| `60 / 60` | `60.0 / 60.0` | ✅ |
+| `60 / 30` (30 fps duplicated into 60) | `60.0 / 30.0` | ✅ |
+| `60 / 24` (3:2 pulldown into 60) | `60.0 / 24.0` | ✅ |
+| `60 / 30` + fresh sensor noise on every repeat | `60.0 / 30.0` (*separated*) | ✅ |
+| `40 / 40` | `40.0 / 40.0` | ✅ |
+| `60 / 60` nearly motionless gradient + noise | *"unsure"*, range `0–60` (contains truth) | ✅ honest |
 
-These are file sources. Capture cards, mirrorless cameras, H.264/HEVC and PipeWire cameras are **not tested yet**.
+---
 
 ## FAQ
 
-**Does it change my video or add delay?** No. The filter only reads a few thousand pixels and returns the frame unchanged. With the *Turn measurement off* button (or the filter setting) it does nothing at all.
+**Does it alter my video or add latency?** No. It reads 5,184 luminance bytes in ~10 µs and hands the original frame pointer straight back to OBS. Clicking *Turn measurement off* bypasses all processing completely.
 
-**Which sources work?** Sources that deliver frames asynchronously: cameras and capture cards. Not game capture or display capture.
+**Is the dock visible to my viewers?** No. It is an OBS dock for you alone – nothing is drawn onto your stream canvas.
 
-**Why "unsure" instead of a number?** If a picture hardly changes, there is no way to tell a repeated frame from a new one. A made-up number would be worse than none.
+**Does it follow OBS's language?** Yes. English (`en-US`) and German (`de-DE`) are built in and selected automatically from your OBS UI language.
 
-**Does it work with OBS in German?** Yes. The dock is available in English and German and follows the OBS language.
+**Does anything phone home?** No network access, no telemetry. Diagnostic CSVs are written locally only while you click *Start recording* (Linux: `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`, Windows: `%APPDATA%\obs-studio\plugin_config\camera-fps-meter\recordings\`).
 
-**Where is my data?** Nowhere. Everything stays on your computer. CSV recordings are written only when you press *Start recording* (Linux: `~/.config/obs-studio/plugin_config/camera-fps-meter/recordings/`, Windows: `%APPDATA%\obs-studio\plugin_config\camera-fps-meter\recordings\`).
+---
 
-## Limitations
+## Build from source
 
-- **Linux first.** Tested on Pop!_OS with OBS 33.0.2 and a V4L2 webcam (MJPEG, 1080p60). **Windows 10/11 is an untested beta: it compiles and passes the automatic tests in CI, but has not been run in OBS yet** (the Windows camera-automation reading has never run against a real camera). macOS is untested and not built in CI.
-- Reading focus/exposure/white balance works for V4L2 cameras (Linux) and DirectShow cameras (Windows, untested on real hardware; the exposure time in ms is Linux-only). Capture cards and cameras without these controls show the general hint only.
-- Not tested yet: capture cards, DSLR/mirrorless cameras over HDMI, H.264/HEVC sources, PipeWire cameras, GPU frames.
+You only need this if you want to modify the code or package for another distribution.
 
-## Help wanted
+<details>
+<summary><b>Build on Linux (Ubuntu / Debian / Fedora / Arch)</b> – click to expand</summary>
 
-The most valuable thing you can do: **try it with your own hardware** and open an issue with what you see – especially capture cards (Elgato and others), mirrorless cameras with clean HDMI, and Windows. A CSV recording from the dock and the dock screenshot are perfect bug reports.
+Needs CMake ≥ 3.28, Ninja, a C++17 compiler, Qt 6 (`Widgets`), SIMDe, and OBS development headers (`libobs`, `obs-frontend-api`).
+
+**1. Install build dependencies (Ubuntu 24.04+ / Debian-based):**
+```sh
+sudo apt install build-essential cmake ninja-build git pkg-config \
+                 qt6-base-dev libgl1-mesa-dev libsimde-dev libobs-dev
+```
+*(If `obs-studio` is installed from `ppa:obsproject/obs-studio`, it already ships the headers – omit `libobs-dev`. Fedora: `gcc-c++ cmake ninja-build qt6-qtbase-devel simde-devel obs-studio-devel`; Arch: see [`packaging/arch/PKGBUILD`](packaging/arch/PKGBUILD).)*
+
+**2. Configure, build, run all 53 tests & install for your user:**
+```sh
+git clone https://github.com/Avacon00/camera-fps-meter.git
+cd camera-fps-meter
+cmake --preset ubuntu-x86_64
+cmake --build build_x86_64
+ctest --test-dir build_x86_64 --output-on-failure
+tools/install-user.sh
+```
+`tools/package-linux-user.sh` builds the same `.tar.xz` archive attached to releases.
+
+</details>
+
+<details>
+<summary><b>Build on Windows 10 / 11 (Visual Studio 2022 + CMake)</b> – click to expand</summary>
+
+Needs (all free):
+- **[Visual Studio 2022 Community](https://visualstudio.microsoft.com/vs/community/)** with workload **Desktop development with C++** and individual component **Windows 11 SDK (10.0.22621.0)** (required on Windows 10 too).
+- **[CMake ≥ 3.28](https://cmake.org/download/)** (*Add CMake to the PATH* enabled) and **[Git for Windows](https://git-scm.com/download/win)**.
+
+You do **not** need to pre-install OBS or Qt: the first `cmake --preset windows-x64` automatically fetches OBS 33.0.2 and pre-built `obs-deps` / Qt 6 (pinned by SHA-256 in `buildspec.json`) into `.deps/`.
+
+```powershell
+git clone https://github.com/Avacon00/camera-fps-meter.git
+cd camera-fps-meter
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+ctest --test-dir build_x64 -C RelWithDebInfo --output-on-failure
+```
+
+To install into `C:\ProgramData\obs-studio\plugins\camera-fps-meter\` (run PowerShell *as Administrator*, with OBS closed):
+```powershell
+cmake --install build_x64 --config RelWithDebInfo
+```
+
+</details>
+
+---
+
+## Limitations & help wanted
+
+- **Tested on real hardware so far:** Linux (Pop!_OS 26.04, OBS 33.0.2) with a V4L2 USB webcam (MJPEG 1080p60) plus the 6-source automated counter-test.
+- **Built & unit-tested in CI, awaiting real-world hardware reports:** Windows 10/11 in OBS 33, DirectShow camera-automation readout on real Windows webcams, live Arch / CachyOS installs.
+- **Not tested yet:** HDMI capture cards (Elgato, AVerMedia …), mirrorless/DSLR cameras over HDMI or USB, H.264/HEVC camera streams, PipeWire camera sources, GPU-only sources, macOS.
+
+**Want to help?** Try the plugin with your webcam, capture card or Windows setup and [open an issue](https://github.com/Avacon00/camera-fps-meter/issues) with a dock screenshot (and a short CSV recording if something looks off) – real hardware reports are the single biggest help toward `1.0`!
 
 ## License
 
-GPL-2.0-or-later, see [LICENSE](LICENSE). Started from the [OBS plugin template](https://github.com/obsproject/obs-plugintemplate). The test framework [doctest](https://github.com/doctest/doctest) is included under the MIT license (`tests/third_party`).
+GPL-2.0-or-later, see [LICENSE](LICENSE). Built from the [OBS plugin template](https://github.com/obsproject/obs-plugintemplate); unit tests use [doctest](https://github.com/doctest/doctest) (`MIT`, `tests/third_party`).

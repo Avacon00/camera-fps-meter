@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 264" width="720" height="264" role="img" aria-label="Three steps to set up Camera FPS Meter in OBS Studio 33">
+  <rect width="720" height="264" rx="14" fill="#222428"/>
+  <text x="24" y="34" fill="#EAE7E1" font-size="16" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Ready in 3 steps inside OBS Studio 33</text>
+
+  <!-- Card 1 -->
+  <rect x="24" y="50" width="210" height="192" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+  <circle cx="46" cy="74" r="11" fill="#1A1B1E" stroke="#8FB39E" stroke-width="1.5"/>
+  <text x="46" y="78" text-anchor="middle" fill="#EAE7E1" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">1</text>
+  <text x="65" y="79" fill="#EAE7E1" font-size="14" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Run installer</text>
+
+  <rect x="38" y="96" width="182" height="76" rx="6" fill="#1A1B1E" stroke="#343840" stroke-width="1"/>
+  <text x="48" y="117" fill="#9A9892" font-size="11" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Windows (extract ZIP):</text>
+  <text x="48" y="133" fill="#EAE7E1" font-size="12" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">&gt; install.bat</text>
+  <text x="48" y="151" fill="#9A9892" font-size="11" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Linux (.tar.xz / .deb / Arch):</text>
+  <text x="48" y="165" fill="#EAE7E1" font-size="12" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">$ ./install.sh</text>
+
+  <text x="38" y="196" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Checks prerequisites &amp; copies</text>
+  <text x="38" y="213" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">to OBS 33 plugins, then</text>
+  <text x="38" y="230" fill="#EAE7E1" font-size="12" font-weight="500" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">start (or restart) OBS.</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="236" y1="146" x2="250" y2="146" stroke="#9A9892" stroke-width="1.5"/>
+  <polygon points="254,146 247,142 247,150" fill="#9A9892"/>
+
+  <!-- Card 2 -->
+  <rect x="255" y="50" width="210" height="192" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+  <circle cx="277" cy="74" r="11" fill="#1A1B1E" stroke="#8FB39E" stroke-width="1.5"/>
+  <text x="277" y="78" text-anchor="middle" fill="#EAE7E1" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">2</text>
+  <text x="296" y="79" fill="#EAE7E1" font-size="14" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Add camera filter</text>
+
+  <rect x="269" y="96" width="182" height="36" rx="6" fill="#24302B" stroke="#8FB39E" stroke-width="1.5"/>
+  <text x="279" y="112" fill="#EAE7E1" font-size="11.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Audio/Video Filters   [+]</text>
+  <text x="279" y="126" fill="#8FB39E" font-size="11" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">✓ Camera FPS Meter</text>
+
+  <rect x="269" y="138" width="182" height="34" rx="6" fill="#1A1B1E" stroke="#D68888" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="279" y="153" fill="#9A9892" font-size="11.5" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Effect Filters</text>
+  <text x="279" y="166" fill="#D68888" font-size="10.5" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">✕ not in this bottom list</text>
+
+  <text x="269" y="196" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Right-click camera → Filters,</text>
+  <text x="269" y="213" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">use the <tspan fill="#EAE7E1" font-weight="600">top</tspan> [+] list only.</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="467" y1="146" x2="481" y2="146" stroke="#9A9892" stroke-width="1.5"/>
+  <polygon points="485,146 478,142 478,150" fill="#9A9892"/>
+
+  <!-- Card 3 -->
+  <rect x="486" y="50" width="210" height="192" rx="10" fill="#2B2E34" stroke="#343840" stroke-width="1.5"/>
+  <circle cx="508" cy="74" r="11" fill="#1A1B1E" stroke="#8FB39E" stroke-width="1.5"/>
+  <text x="508" y="78" text-anchor="middle" fill="#EAE7E1" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">3</text>
+  <text x="527" y="79" fill="#EAE7E1" font-size="14" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Open the dock</text>
+
+  <rect x="500" y="96" width="182" height="76" rx="6" fill="#1A1B1E" stroke="#343840" stroke-width="1"/>
+  <text x="510" y="116" fill="#93AECB" font-size="10.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Docks ▸ Camera FPS Meter</text>
+  <line x1="510" y1="125" x2="672" y2="125" stroke="#343840" stroke-width="1"/>
+  <circle cx="517" cy="146" r="5" fill="#8FB39E"/>
+  <text x="530" y="151" fill="#EAE7E1" font-size="18" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">60</text>
+  <text x="562" y="150" fill="#9A9892" font-size="11.5" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">new frames / s</text>
+
+  <text x="500" y="196" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Dock it anywhere in OBS and</text>
+  <text x="500" y="213" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">adopt your target in good</text>
+  <text x="500" y="230" fill="#EAE7E1" font-size="12" font-weight="500" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">studio lighting.</text>
+</svg>

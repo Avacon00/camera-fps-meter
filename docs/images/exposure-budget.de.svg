@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 322" width="720" height="322" role="img" aria-label="Belichtungszeit im Vergleich zum 16,7-ms-Zeitfenster bei 60 FPS">
+  <rect width="720" height="322" rx="14" fill="#222428"/>
+  <text x="28" y="36" fill="#EAE7E1" font-size="16.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Warum wenig Licht aus einer 60-FPS-Kamera 40 oder 30 macht</text>
+  <text x="28" y="57" fill="#9A9892" font-size="12.5" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Bei 60 FPS kommt alle 16,7 ms ein Takt. Ein Bild kann nicht schneller fertig sein als seine Belichtungszeit.</text>
+
+  <!-- Zeitachse: x=188 ist 0 ms, Maßstab = 11 px / ms -->
+  <line x1="188" y1="92" x2="188" y2="278" stroke="#343840" stroke-width="1"/>
+  <text x="188" y="84" text-anchor="middle" fill="#9A9892" font-size="11.5" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">0 ms</text>
+
+  <!-- 16,7 ms = 372 -->
+  <line x1="372" y1="92" x2="372" y2="278" stroke="#D9A08B" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <rect x="292" y="69" width="160" height="20" rx="5" fill="#2B2E34" stroke="#D9A08B" stroke-width="1"/>
+  <text x="372" y="83" text-anchor="middle" fill="#EAE7E1" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">60-FPS-Grenze: 16,7 ms</text>
+
+  <!-- 33,3 ms = 554 -->
+  <line x1="554" y1="92" x2="554" y2="278" stroke="#343840" stroke-width="1" stroke-dasharray="4,4"/>
+  <text x="554" y="84" text-anchor="middle" fill="#9A9892" font-size="11.5" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">33,3 ms (2 Takte)</text>
+
+  <!-- Zeile 1: 14,9 ms -->
+  <text x="28" y="123" fill="#EAE7E1" font-size="13.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Gutes Licht</text>
+  <text x="28" y="141" fill="#9A9892" font-size="12" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">14,9 ms Belichtung</text>
+  <rect x="188" y="109" width="164" height="34" rx="6" fill="#8FB39E"/>
+  <text x="270" y="130" text-anchor="middle" fill="#1A1B1E" font-size="12" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">14,9 ms ≤ 16,7 ms</text>
+  <text x="576" y="123" fill="#EAE7E1" font-size="14" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">59,4 FPS</text>
+  <text x="576" y="141" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">passt in 1 Takt</text>
+
+  <!-- Zeile 2: 23,8 ms -->
+  <text x="28" y="185" fill="#EAE7E1" font-size="13.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Wenig Licht</text>
+  <text x="28" y="203" fill="#9A9892" font-size="12" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">23,8 ms Belichtung</text>
+  <rect x="188" y="171" width="262" height="34" rx="6" fill="#2B2E34" stroke="#D68888" stroke-width="1.5"/>
+  <rect x="372" y="171" width="78" height="34" rx="5" fill="#D68888"/>
+  <text x="280" y="192" text-anchor="middle" fill="#EAE7E1" font-size="12" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">16,7 ms</text>
+  <text x="411" y="192" text-anchor="middle" fill="#1A1B1E" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">+7,1 ms</text>
+  <text x="576" y="185" fill="#EAE7E1" font-size="14" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">42 FPS</text>
+  <text x="576" y="203" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Takt verpasst → Lücke</text>
+
+  <!-- Zeile 3: 33,3 ms -->
+  <text x="28" y="247" fill="#EAE7E1" font-size="13.5" font-weight="600" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Dunkel (Auto)</text>
+  <text x="28" y="265" fill="#9A9892" font-size="12" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">33,3 ms Belichtung</text>
+  <rect x="188" y="233" width="366" height="34" rx="6" fill="#2B2E34" stroke="#D68888" stroke-width="1.5"/>
+  <rect x="372" y="233" width="182" height="34" rx="5" fill="#D68888"/>
+  <text x="280" y="254" text-anchor="middle" fill="#EAE7E1" font-size="12" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">16,7 ms</text>
+  <text x="463" y="254" text-anchor="middle" fill="#1A1B1E" font-size="11.5" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">+16,6 ms (2. Takt)</text>
+  <text x="576" y="247" fill="#EAE7E1" font-size="14" font-weight="600" font-family="'JetBrains Mono', 'IBM Plex Mono', monospace">30 FPS</text>
+  <text x="576" y="265" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">jedes 2. Bild fehlt</text>
+
+  <text x="28" y="302" fill="#9A9892" font-size="12" font-family="Inter, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif">Echte Messung einer 1080p60-USB-Webcam. Lösung: mehr Licht oder Belichtung manuell ≤ 16 ms setzen (Gain leicht erhöhen).</text>
+</svg>
